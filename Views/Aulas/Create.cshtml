@@ -1,0 +1,30 @@
+@model SistemaEscolarWeb.Models.Aula
+
+<h2>Nueva Aula</h2>
+
+<form asp-action="Create" method="post">
+
+    <div class="mb-3">
+        <label>Clave</label>
+        <input asp-for="Clave" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Nombre</label>
+        <input asp-for="Nombre" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Capacidad</label>
+        <input asp-for="Capacidad" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        Guardar
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Regresar
+    </a>
+
+</form>

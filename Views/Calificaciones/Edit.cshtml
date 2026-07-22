@@ -1,0 +1,90 @@
+@model SistemaEscolarWeb.Models.Calificacione
+
+<h2>Editar Calificación</h2>
+
+<form asp-action="Edit" method="post">
+
+    <input asp-for="Id" type="hidden" />
+
+    <div class="mb-3">
+        <label>Alumno</label>
+
+        <select asp-for="Alumnoid" class="form-control">
+
+            @foreach (var alumno in ViewBag.Alumnos)
+            {
+                <option value="@alumno.Id">
+                    @alumno.Nombre @alumno.Apellidopaterno
+                </option>
+            }
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Materia</label>
+
+        <select asp-for="Materiaid" class="form-control">
+
+            @foreach (var materia in ViewBag.Materias)
+            {
+                <option value="@materia.Id">
+                    @materia.Nombre
+                </option>
+            }
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Maestro</label>
+
+        <select asp-for="Maestroid" class="form-control">
+
+            @foreach (var maestro in ViewBag.Maestros)
+            {
+                <option value="@maestro.Id">
+                    @maestro.Nombre @maestro.Apellidopaterno
+                </option>
+            }
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Periodo</label>
+
+        <select asp-for="Periodoid" class="form-control">
+
+            @foreach (var periodo in ViewBag.Periodos)
+            {
+                <option value="@periodo.Id">
+                    @periodo.Nombre
+                </option>
+            }
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Calificación</label>
+
+        <input asp-for="Calificacion"
+               class="form-control"
+               type="number"
+               min="0"
+               max="100"
+               step="0.01" />
+    </div>
+
+    <button type="submit"
+            class="btn btn-success">
+        Actualizar
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Regresar
+    </a>
+
+</form>

@@ -1,0 +1,76 @@
+@model IEnumerable<SistemaEscolarWeb.Models.Maestro>
+
+<h2>Maestros</h2>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        Nuevo Maestro
+    </a>
+</p>
+
+<table class="table table-bordered table-striped">
+
+    <thead>
+        <tr>
+            <th>No. Empleado</th>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Teléfono</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @foreach (var item in Model)
+        {
+            <tr>
+
+                <td>@item.Numeroempleado</td>
+
+                <td>
+                    @item.Nombre
+                    @item.Apellidopaterno
+                    @item.Apellidomaterno
+                </td>
+
+                <td>@item.Correo</td>
+
+                <td>@item.Telefono</td>
+
+                <td>
+                    @if (item.Activo == true)
+                    {
+                        <span class="badge bg-success">
+                            Activo
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">
+                            Inactivo
+                        </span>
+                    }
+                </td>
+
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@item.Id"
+                       class="btn btn-warning btn-sm">
+                        Editar
+                    </a>
+
+                    <a asp-action="Delete"
+                       asp-route-id="@item.Id"
+                       class="btn btn-danger btn-sm">
+                        Eliminar
+                    </a>
+                </td>
+
+            </tr>
+        }
+
+    </tbody>
+
+</table>

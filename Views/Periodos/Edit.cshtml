@@ -1,0 +1,60 @@
+@model SistemaEscolarWeb.Models.Periodosescolare
+
+<h2>Editar Período Escolar</h2>
+
+<form asp-action="Edit" method="post">
+
+    <input asp-for="Id" type="hidden" />
+
+    <div asp-validation-summary="All"
+         class="text-danger">
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Nombre"></label>
+        <input asp-for="Nombre"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Fechainicio"></label>
+        <input asp-for="Fechainicio"
+               type="date"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Fechafin"></label>
+        <input asp-for="Fechafin"
+               type="date"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Estado</label>
+
+        <select asp-for="Activo"
+                class="form-control">
+
+            <option value="true">
+                Activo
+            </option>
+
+            <option value="false">
+                Inactivo
+            </option>
+
+        </select>
+    </div>
+
+    <button type="submit"
+            class="btn btn-success">
+        Actualizar
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Regresar
+    </a>
+
+</form>

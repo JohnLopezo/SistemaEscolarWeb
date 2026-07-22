@@ -1,0 +1,45 @@
+@model SistemaEscolarWeb.Models.Materia
+
+<h2>Eliminar Materia</h2>
+
+<div class="alert alert-danger">
+    ¿Deseas eliminar esta materia?
+</div>
+
+<table class="table table-bordered">
+
+    <tr>
+        <th>Clave</th>
+        <td>@Model.Clave</td>
+    </tr>
+
+    <tr>
+        <th>Nombre</th>
+        <td>@Model.Nombre</td>
+    </tr>
+
+    <tr>
+        <th>Créditos</th>
+        <td>@Model.Creditos</td>
+    </tr>
+
+    <tr>
+        <th>Carrera</th>
+        <td>@Model.Carrera?.Nombre</td>
+    </tr>
+
+</table>
+
+<form asp-action="Delete">
+
+    <input asp-for="Id" type="hidden" />
+
+    <button type="submit" class="btn btn-danger">
+        Eliminar
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Cancelar
+    </a>
+
+</form>

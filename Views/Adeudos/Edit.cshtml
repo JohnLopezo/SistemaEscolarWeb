@@ -1,0 +1,93 @@
+@model SistemaEscolarWeb.Models.Adeudo
+
+<h2>Editar Adeudo</h2>
+
+<form asp-action="Edit" method="post">
+
+    <input asp-for="Id" type="hidden" />
+
+    <div class="mb-3">
+        <label>Alumno</label>
+
+        <select asp-for="Alumnoid" class="form-control">
+
+            @foreach (var alumno in ViewBag.Alumnos)
+            {
+                if (Model.Alumnoid == alumno.Id)
+                {
+                    <option value="@alumno.Id" selected>
+                        @alumno.Nombre @alumno.Apellidopaterno
+                    </option>
+                }
+                else
+                {
+                    <option value="@alumno.Id">
+                        @alumno.Nombre @alumno.Apellidopaterno
+                    </option>
+                }
+            }
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Concepto de Pago</label>
+
+        <select asp-for="Conceptopagoid" class="form-control">
+
+            @foreach (var concepto in ViewBag.Conceptos)
+            {
+                if (Model.Conceptopagoid == concepto.Id)
+                {
+                    <option value="@concepto.Id" selected>
+                        @concepto.Nombre
+                    </option>
+                }
+                else
+                {
+                    <option value="@concepto.Id">
+                        @concepto.Nombre
+                    </option>
+                }
+            }
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Monto</label>
+
+        <input asp-for="Monto"
+               class="form-control"
+               type="number"
+               step="0.01" />
+    </div>
+
+    <div class="mb-3">
+        <label>Fecha de Generación</label>
+
+        <input asp-for="Fechageneracion"
+               class="form-control"
+               type="datetime-local" />
+    </div>
+
+    <div class="mb-3">
+        <label>Pagado</label>
+
+        <select asp-for="Pagado" class="form-control">
+            <option value="true">Sí</option>
+            <option value="false">No</option>
+        </select>
+    </div>
+
+    <button type="submit"
+            class="btn btn-success">
+        Actualizar
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Regresar
+    </a>
+
+</form>

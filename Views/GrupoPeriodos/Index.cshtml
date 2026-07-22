@@ -1,0 +1,57 @@
+@model IEnumerable<SistemaEscolarWeb.Models.Grupoperiodo>
+
+<h2>Grupos por Período</h2>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        Nueva Asignación
+    </a>
+</p>
+
+<table class="table table-bordered table-striped">
+
+    <thead>
+        <tr>
+            <th>Grupo</th>
+            <th>Período</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @foreach(var item in Model)
+        {
+            <tr>
+
+                <td>
+                    @item.Grupo?.Nombre
+                </td>
+
+                <td>
+                    @item.Periodo?.Nombre
+                </td>
+
+                <td>
+
+                    <a asp-action="Edit"
+                       asp-route-id="@item.Id"
+                       class="btn btn-warning btn-sm">
+                        Editar
+                    </a>
+
+                    <a asp-action="Delete"
+                       asp-route-id="@item.Id"
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('¿Eliminar registro?');">
+                        Eliminar
+                    </a>
+
+                </td>
+
+            </tr>
+        }
+
+    </tbody>
+
+</table>

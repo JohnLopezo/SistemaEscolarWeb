@@ -1,0 +1,42 @@
+@model SistemaEscolarWeb.Models.Grupo
+
+<h2>Eliminar Grupo</h2>
+
+<div class="alert alert-danger">
+    ¿Deseas eliminar este grupo?
+</div>
+
+<table class="table">
+
+    <tr>
+        <th>Nombre</th>
+        <td>@Model.Nombre</td>
+    </tr>
+
+    <tr>
+        <th>Carrera</th>
+        <td>@Model.Carrera?.Nombre</td>
+    </tr>
+
+    <tr>
+        <th>Semestre</th>
+        <td>@Model.Semestre</td>
+    </tr>
+
+</table>
+
+<form asp-action="Delete">
+
+    <input asp-for="Id" type="hidden" />
+
+    <button type="submit"
+            class="btn btn-danger">
+        Eliminar
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Cancelar
+    </a>
+
+</form>

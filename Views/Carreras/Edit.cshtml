@@ -1,0 +1,37 @@
+@model SistemaEscolarWeb.Models.Carrera
+
+<h2>Editar Carrera</h2>
+
+<form asp-action="Edit" method="post">
+
+    <input asp-for="Id" type="hidden" />
+
+    <div class="mb-3">
+        <label asp-for="Clave"></label>
+        <input asp-for="Clave" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Nombre"></label>
+        <input asp-for="Nombre" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Descripcion"></label>
+        <input asp-for="Descripcion" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Activa"></label>
+
+        <select asp-for="Activa" class="form-control">
+            <option value="true">Activa</option>
+            <option value="false">Inactiva</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        Actualizar
+    </button>
+
+</form>

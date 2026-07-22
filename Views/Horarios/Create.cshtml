@@ -1,0 +1,93 @@
+@model SistemaEscolarWeb.Models.Horario
+
+<h2>Nuevo Horario</h2>
+
+<form asp-action="Create" method="post">
+
+    <div class="mb-3">
+        <label>Materia</label>
+
+        <select asp-for="Materiaid" class="form-control">
+
+            @foreach(var materia in ViewBag.Materias)
+            {
+                <option value="@materia.Id">
+                    @materia.Nombre
+                </option>
+            }
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Maestro</label>
+
+        <select asp-for="Maestroid" class="form-control">
+
+            @foreach(var maestro in ViewBag.Maestros)
+            {
+                <option value="@maestro.Id">
+                    @maestro.Nombre @maestro.Apellidopaterno
+                </option>
+            }
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Día</label>
+
+        <select asp-for="Diasemana" class="form-control">
+            <option>Lunes</option>
+            <option>Martes</option>
+            <option>Miércoles</option>
+            <option>Jueves</option>
+            <option>Viernes</option>
+            <option>Sábado</option>
+        </select>
+
+    </div>
+
+    <div class="mb-3">
+        <label>Hora Inicio</label>
+
+        <input asp-for="Horainicio"
+               type="time"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Hora Fin</label>
+
+        <input asp-for="Horafin"
+               type="time"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Aula</label>
+
+        <select asp-for="Aulaid" class="form-control">
+
+            @foreach(var aula in ViewBag.Aulas)
+            {
+                <option value="@aula.Id">
+                    @aula.Nombre
+                </option>
+            }
+
+        </select>
+
+    </div>
+
+    <button type="submit"
+            class="btn btn-success">
+        Guardar
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Regresar
+    </a>
+
+</form>

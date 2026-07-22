@@ -1,0 +1,571 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SistemaEscolarWeb</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@@latest/dist/tabler-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SistemaEscolarWeb.styles.css" asp-append-version="true" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 14px;
+            background: #f4f5f7;
+            color: #111827;
+        }
+
+        /* ── Layout ── */
+        .layout-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ── Sidebar ── */
+        #sidebar {
+            width: 240px;
+            min-width: 240px;
+            background: #18181b;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            transition: width 0.22s ease, min-width 0.22s ease;
+            z-index: 1030;
+            scrollbar-width: thin;
+            scrollbar-color: #3f3f46 transparent;
+        }
+
+        #sidebar::-webkit-scrollbar { width: 4px; }
+        #sidebar::-webkit-scrollbar-track { background: transparent; }
+        #sidebar::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 4px; }
+
+        /* Brand */
+        .sb-brand {
+            padding: 18px 14px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            text-decoration: none;
+            min-height: 64px;
+            flex-shrink: 0;
+        }
+
+        .sb-logo {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            border-radius: 9px;
+            background: #7c3aed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 17px;
+            transition: border-radius 0.22s;
+        }
+
+        .sb-brand:hover .sb-logo { background: #6d28d9; }
+
+        .sb-text { overflow: hidden; }
+        .sb-name {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #f4f4f5;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+        }
+        .sb-sub {
+            font-size: 11px;
+            color: #71717a;
+            white-space: nowrap;
+            margin-top: 1px;
+        }
+
+        /* Section labels */
+        .sb-section {
+            padding: 18px 16px 5px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: #a1a1aa;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        /* Nav links */
+        .sb-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sb-nav .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 7px 11px;
+            margin: 1px 8px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 400;
+            color: #a1a1aa;
+            text-decoration: none;
+            transition: background 0.12s, color 0.12s;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sb-nav .nav-link i {
+            font-size: 17px;
+            min-width: 20px;
+            color: #52525b;
+            transition: color 0.12s;
+        }
+
+        .sb-nav .nav-link:hover {
+            background: rgba(255,255,255,0.07);
+            color: #e4e4e7;
+        }
+
+        .sb-nav .nav-link:hover i { color: #a78bfa; }
+
+        .sb-nav .nav-link.active {
+            background: rgba(124,58,237,0.18);
+            color: #c4b5fd;
+            font-weight: 500;
+        }
+
+        .sb-nav .nav-link.active i { color: #a78bfa; }
+
+        .sb-nav .nav-link .nav-badge {
+            margin-left: auto;
+            background: #7c3aed;
+            color: #ede9fe;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 1px 7px;
+            border-radius: 20px;
+            flex-shrink: 0;
+        }
+
+        /* Collapsed state */
+        #sidebar.collapsed {
+            width: 60px;
+            min-width: 60px;
+        }
+
+        #sidebar.collapsed .sb-text,
+        #sidebar.collapsed .sb-section,
+        #sidebar.collapsed .nav-link span,
+        #sidebar.collapsed .nav-link .nav-badge {
+            display: none;
+        }
+
+        #sidebar.collapsed .sb-brand {
+            justify-content: center;
+            padding: 15px 0;
+        }
+
+        #sidebar.collapsed .sb-nav .nav-link {
+            justify-content: center;
+            margin: 2px 8px;
+            padding: 8px;
+        }
+
+        #sidebar.collapsed .sb-nav .nav-link i {
+            font-size: 19px;
+            min-width: auto;
+        }
+
+        #sidebar.collapsed .sb-logo { border-radius: 50%; }
+
+        /* ── Main wrapper ── */
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        /* ── Topbar ── */
+        .topbar {
+            background: #ffffff;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 0 20px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            flex-shrink: 0;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        #sidebarToggle {
+            background: none;
+            border: 1px solid #e5e7eb;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #6b7280;
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.12s, border-color 0.12s;
+            flex-shrink: 0;
+        }
+
+        #sidebarToggle:hover {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+        }
+
+        .topbar-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #9ca3af;
+        }
+
+        .topbar-breadcrumb .current {
+            color: #111827;
+            font-weight: 500;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .topbar-icon-btn {
+            background: none;
+            border: 1px solid #e5e7eb;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #6b7280;
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.12s;
+        }
+
+        .topbar-icon-btn:hover { background: #f3f4f6; }
+
+        .topbar-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: #7c3aed;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 4px;
+        }
+
+        /* ── Content ── */
+        .content-area {
+            flex: 1;
+            padding: 24px 28px;
+            background: #f4f5f7;
+        }
+
+        /* ── Footer ── */
+        footer.main-footer {
+            background: #fff;
+            border-top: 1px solid #f0f0f0;
+            padding: 10px 24px;
+            font-size: 12px;
+            color: #9ca3af;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        footer.main-footer a {
+            color: #7c3aed;
+            text-decoration: none;
+        }
+
+        footer.main-footer a:hover { text-decoration: underline; }
+
+        /* ── Responsive (móvil) ── */
+        @@media (max-width: 768px) {
+            #sidebar {
+                position: fixed;
+                left: -240px;
+                height: 100vh;
+            }
+
+            #sidebar.show { left: 0; box-shadow: 4px 0 20px rgba(0,0,0,0.25); }
+            #sidebar.collapsed { left: -60px; }
+
+            .sb-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.4);
+                z-index: 1029;
+            }
+
+            .sb-overlay.show { display: block; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout-wrapper">
+
+        <!-- Overlay móvil -->
+        <div class="sb-overlay" id="sbOverlay" onclick="closeSidebar()"></div>
+
+        <!-- ══════════════ SIDEBAR ══════════════ -->
+        <nav id="sidebar" aria-label="Menú principal">
+
+            <a class="sb-brand" asp-controller="Home" asp-action="Index">
+                <div class="sb-logo"><i class="ti ti-school" aria-hidden="true"></i></div>
+                <div class="sb-text">
+                    <div class="sb-name">SistemaEscolar</div>
+                    <div class="sb-sub">Panel de control</div>
+                </div>
+            </a>
+
+            <!-- General -->
+            <div class="sb-section">General</div>
+            <ul class="sb-nav">
+                <li>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"
+                       asp-controller="Home" asp-action="Index">
+                        <i class="ti ti-home" aria-hidden="true"></i>
+                        <span>Inicio</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Carreras" ? "active" : "")"
+                       asp-controller="Carreras" asp-action="Index">
+                        <i class="ti ti-list" aria-hidden="true"></i>
+                        <span>Carreras</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Personas -->
+            <div class="sb-section">Personas</div>
+            <ul class="sb-nav">
+                <li>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Alumnos" ? "active" : "")"
+                       asp-controller="Alumnos" asp-action="Index">
+                        <i class="ti ti-users" aria-hidden="true"></i>
+                        <span>Alumnos</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Maestros" ? "active" : "")"
+                       asp-controller="Maestros" asp-action="Index">
+                        <i class="ti ti-chalkboard" aria-hidden="true"></i>
+                        <span>Maestros</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Académico -->
+            <div class="sb-section">Académico</div>
+            <ul class="sb-nav">
+                <li>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Materias" ? "active" : "")"
+                       asp-controller="Materias" asp-action="Index">
+                        <i class="ti ti-book" aria-hidden="true"></i>
+                        <span>Materias</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Grupos" ? "active" : "")"
+                       asp-controller="Grupos" asp-action="Index">
+                        <i class="ti ti-layout-grid" aria-hidden="true"></i>
+                        <span>Grupos</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Periodos" ? "active" : "")"
+                       asp-controller="Periodos" asp-action="Index">
+                        <i class="ti ti-calendar" aria-hidden="true"></i>
+                        <span>Periodo Escolar</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "GrupoPeriodos" ? "active" : "")"
+                       asp-controller="GrupoPeriodos" asp-action="Index">
+                        <i class="ti ti-calendar-stats" aria-hidden="true"></i>
+                        <span>Grupo – Período</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Inscripciones" ? "active" : "")"
+                       asp-controller="Inscripciones" asp-action="Index">
+                        <i class="ti ti-clipboard-list" aria-hidden="true"></i>
+                        <span>Inscripciones</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Calificaciones" ? "active" : "")"
+                       asp-controller="Calificaciones" asp-action="Index">
+                        <i class="ti ti-star" aria-hidden="true"></i>
+                        <span>Calificaciones</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Adeudos" ? "active" : "")"
+                       asp-controller="Adeudos" asp-action="Index">
+                        <i class="ti ti-report-money" aria-hidden="true"></i>
+                        <span>Adeudos</span>
+                    </a>
+                </li>
+                 <li>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Pagos" ? "active" : "")"
+                       asp-controller="Pagos" asp-action="Index">
+                        <i class="ti ti-report-money" aria-hidden="true"></i>
+                        <span>Pagos</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Logística -->
+            <div class="sb-section">Logística</div>
+            <ul class="sb-nav">
+                <li>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Aulas" ? "active" : "")"
+                       asp-controller="Aulas" asp-action="Index">
+                        <i class="ti ti-door" aria-hidden="true"></i>
+                        <span>Aulas</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Horarios" ? "active" : "")"
+                       asp-controller="Horarios" asp-action="Index">
+                        <i class="ti ti-clock" aria-hidden="true"></i>
+                        <span>Horarios</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "ConceptosPago" ? "active" : "")"
+                       asp-controller="ConceptosPago" asp-action="Index">
+                        <i class="ti ti-receipt" aria-hidden="true"></i>
+                        <span>Conceptos de Pago</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Asistencias" ? "active" : "")"
+                       asp-controller="Asistencias" asp-action="Index">
+                        <i class="ti ti-receipt" aria-hidden="true"></i>
+                        <span>Asistencias</span>
+                    </a>
+                </li>
+            </ul>
+
+        </nav>
+        <!-- fin sidebar -->
+
+        <!-- ══════════════ MAIN ══════════════ -->
+        <div class="main-wrapper">
+
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="sidebarToggle" aria-label="Colapsar menú">
+                        <i class="ti ti-menu-2" aria-hidden="true"></i>
+                    </button>
+                    <nav class="topbar-breadcrumb" aria-label="Ruta de navegación">
+                        <i class="ti ti-home" style="font-size:14px" aria-hidden="true"></i>
+                        <span>/</span>
+                        <span class="current">@ViewData["Title"]</span>
+                    </nav>
+                </div>
+                <div class="topbar-right">
+                    <button class="topbar-icon-btn" title="Notificaciones" aria-label="Notificaciones">
+                        <i class="ti ti-bell" aria-hidden="true"></i>
+                    </button>
+                    <button class="topbar-icon-btn" title="Configuración" aria-label="Configuración">
+                        <i class="ti ti-settings" aria-hidden="true"></i>
+                    </button>
+                    <div class="topbar-avatar" title="Mi cuenta" aria-label="Mi cuenta">AD</div>
+                </div>
+            </header>
+
+            <!-- Contenido principal -->
+            <main class="content-area" role="main">
+                @RenderBody()
+            </main>
+
+            <!-- Footer -->
+            <footer class="main-footer">
+                <span>&copy; 2026 SistemaEscolarWeb</span>
+                <a asp-controller="Home" asp-action="Privacy">Privacidad</a>
+            </footer>
+
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sbOverlay');
+
+        function closeSidebar() {
+            sidebar.classList.remove('show');
+            overlay.classList.remove('show');
+        }
+
+        document.getElementById('sidebarToggle').addEventListener('click', () => {
+            if (window.innerWidth <= 768) {
+                const isOpen = sidebar.classList.toggle('show');
+                overlay.classList.toggle('show', isOpen);
+            } else {
+                const collapsed = sidebar.classList.toggle('collapsed');
+                localStorage.setItem('sb_collapsed', collapsed);
+            }
+        });
+
+        // Restaurar estado al cargar
+        if (localStorage.getItem('sb_collapsed') === 'true' && window.innerWidth > 768) {
+            sidebar.classList.add('collapsed');
+        }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

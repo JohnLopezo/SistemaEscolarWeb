@@ -1,0 +1,73 @@
+@model SistemaEscolarWeb.Models.Adeudo
+
+<h2>Nuevo Adeudo</h2>
+
+<form asp-action="Create" method="post">
+
+    <div class="mb-3">
+        <label>Alumno</label>
+
+        <select asp-for="Alumnoid" class="form-control">
+
+            @foreach(var alumno in ViewBag.Alumnos)
+            {
+                <option value="@alumno.Id">
+                    @alumno.Matricula - @alumno.Nombre @alumno.Apellidopaterno
+                </option>
+            }
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Concepto</label>
+
+        <select asp-for="Conceptopagoid" class="form-control">
+
+            @foreach(var concepto in ViewBag.Conceptos)
+            {
+                <option value="@concepto.Id">
+                    @concepto.Nombre
+                </option>
+            }
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Monto</label>
+
+        <input asp-for="Monto"
+               type="number"
+               step="0.01"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Pagado</label>
+
+        <select asp-for="Pagado"
+                class="form-control">
+
+            <option value="false">
+                No
+            </option>
+
+            <option value="true">
+                Sí
+            </option>
+
+        </select>
+    </div>
+
+    <button type="submit"
+            class="btn btn-success">
+        Guardar
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Regresar
+    </a>
+
+</form>

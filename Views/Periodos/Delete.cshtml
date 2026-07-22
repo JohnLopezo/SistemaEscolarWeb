@@ -1,0 +1,22 @@
+@model SistemaEscolarWeb.Models.Periodosescolare
+
+<h2>Eliminar Período</h2>
+
+<div class="alert alert-danger">
+    ¿Deseas eliminar el período:
+    <strong>@Model.Nombre</strong>?
+</div>
+
+<form asp-action="Delete">
+    <input asp-for="Id" type="hidden" />
+
+    <button type="submit"
+            class="btn btn-danger">
+        Eliminar
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Cancelar
+    </a>
+</form>

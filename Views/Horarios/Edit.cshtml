@@ -1,0 +1,142 @@
+@model SistemaEscolarWeb.Models.Horario
+
+<h2>Editar Horario</h2>
+
+<form asp-action="Edit" method="post">
+
+    <input asp-for="Id" type="hidden" />
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+
+        <label>Materia</label>
+
+        <select asp-for="Materiaid" class="form-control">
+
+            @foreach (var materia in ViewBag.Materias)
+            {
+                @if (materia.Id == Model.Materiaid)
+                {
+                    <option value="@materia.Id" selected>
+                        @materia.Nombre
+                    </option>
+                }
+                else
+                {
+                    <option value="@materia.Id">
+                        @materia.Nombre
+                    </option>
+                }
+            }
+
+        </select>
+
+    </div>
+
+    <div class="mb-3">
+
+        <label>Maestro</label>
+
+        <select asp-for="Maestroid" class="form-control">
+
+            @foreach (var maestro in ViewBag.Maestros)
+            {
+                @if (maestro.Id == Model.Maestroid)
+                {
+                    <option value="@maestro.Id" selected>
+                        @maestro.Nombre @maestro.Apellidopaterno
+                    </option>
+                }
+                else
+                {
+                    <option value="@maestro.Id">
+                        @maestro.Nombre @maestro.Apellidopaterno
+                    </option>
+                }
+            }
+
+        </select>
+
+    </div>
+
+    <div class="mb-3">
+
+        <label>Día de la Semana</label>
+
+        <select asp-for="Diasemana" class="form-control">
+
+            <option value="Lunes">Lunes</option>
+            <option value="Martes">Martes</option>
+            <option value="Miércoles">Miércoles</option>
+            <option value="Jueves">Jueves</option>
+            <option value="Viernes">Viernes</option>
+            <option value="Sábado">Sábado</option>
+
+        </select>
+
+    </div>
+
+    <div class="mb-3">
+
+        <label>Hora Inicio</label>
+
+        <input asp-for="Horainicio"
+               type="time"
+               class="form-control" />
+
+    </div>
+
+    <div class="mb-3">
+
+        <label>Hora Fin</label>
+
+        <input asp-for="Horafin"
+               type="time"
+               class="form-control" />
+
+    </div>
+
+    <div class="mb-3">
+
+        <label>Aula</label>
+
+        <select asp-for="Aulaid" class="form-control">
+
+            @foreach (var aula in ViewBag.Aulas)
+            {
+                @if (aula.Id == Model.Aulaid)
+                {
+                    <option value="@aula.Id" selected>
+                        @aula.Nombre
+                    </option>
+                }
+                else
+                {
+                    <option value="@aula.Id">
+                        @aula.Nombre
+                    </option>
+                }
+            }
+
+        </select>
+
+    </div>
+
+    <button type="submit"
+            class="btn btn-success">
+        Actualizar
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Regresar
+    </a>
+
+</form>
+
+@section Scripts{
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

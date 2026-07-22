@@ -1,0 +1,69 @@
+@model IEnumerable<SistemaEscolarWeb.Models.Horario>
+
+<h2>Horarios</h2>
+
+<p>
+    <a asp-action="Create"
+       class="btn btn-primary">
+        Nuevo Horario
+    </a>
+</p>
+
+<table class="table table-bordered">
+
+    <thead>
+        <tr>
+            <th>Materia</th>
+            <th>Maestro</th>
+            <th>Día</th>
+            <th>Hora Inicio</th>
+            <th>Hora Fin</th>
+            <th>Aula</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @foreach(var item in Model)
+        {
+            <tr>
+
+                <td>@item.Materia?.Nombre</td>
+
+                <td>
+                    @item.Maestro?.Nombre
+                    @item.Maestro?.Apellidopaterno
+                </td>
+
+                <td>@item.Diasemana</td>
+
+                <td>@item.Horainicio</td>
+
+                <td>@item.Horafin</td>
+
+                <td>@item.Aula?.Nombre</td>
+
+                <td>
+
+                    <a asp-action="Edit"
+                       asp-route-id="@item.Id"
+                       class="btn btn-warning btn-sm">
+                        Editar
+                    </a>
+
+                    <a asp-action="Delete"
+                       asp-route-id="@item.Id"
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('¿Eliminar horario?');">
+                        Eliminar
+                    </a>
+
+                </td>
+
+            </tr>
+        }
+
+    </tbody>
+
+</table>

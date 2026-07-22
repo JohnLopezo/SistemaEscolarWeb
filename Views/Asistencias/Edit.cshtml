@@ -1,0 +1,71 @@
+@model SistemaEscolarWeb.Models.Asistencia
+
+<h2>Editar Asistencia</h2>
+
+<form asp-action="Edit" method="post">
+
+    <input asp-for="Id" type="hidden" />
+
+    <div class="mb-3">
+        <label>Alumno</label>
+
+        <select asp-for="Alumnoid" class="form-control">
+
+            @foreach (var alumno in ViewBag.Alumnos)
+            {
+                <option value="@alumno.Id"
+                        selected="@(alumno.Id == Model.Alumnoid)">
+                    @alumno.Nombre @alumno.Apellidopaterno
+                </option>
+            }
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Materia</label>
+
+        <select asp-for="Materiaid" class="form-control">
+
+            @foreach (var materia in ViewBag.Materias)
+            {
+                <option value="@materia.Id"
+                        selected="@(materia.Id == Model.Materiaid)">
+                    @materia.Nombre
+                </option>
+            }
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Fecha</label>
+
+        <input asp-for="Fecha"
+               type="date"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Estado</label>
+
+        <select asp-for="Presente"
+                class="form-control">
+
+            <option value="true">Presente</option>
+            <option value="false">Ausente</option>
+
+        </select>
+    </div>
+
+    <button type="submit"
+            class="btn btn-success">
+        Actualizar
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Regresar
+    </a>
+
+</form>

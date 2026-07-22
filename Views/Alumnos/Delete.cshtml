@@ -1,0 +1,46 @@
+@model SistemaEscolarWeb.Models.Alumno
+
+<h2>Eliminar Alumno</h2>
+
+<div class="alert alert-danger">
+    ¿Deseas eliminar este alumno?
+</div>
+
+<table class="table">
+
+    <tr>
+        <th>Matrícula</th>
+        <td>@Model.Matricula</td>
+    </tr>
+
+    <tr>
+        <th>Nombre</th>
+        <td>
+            @Model.Nombre
+            @Model.Apellidopaterno
+            @Model.Apellidomaterno
+        </td>
+    </tr>
+
+    <tr>
+        <th>Carrera</th>
+        <td>@Model.Carrera?.Nombre</td>
+    </tr>
+
+</table>
+
+<form asp-action="Delete">
+
+    <input asp-for="Id" type="hidden" />
+
+    <button type="submit"
+            class="btn btn-danger">
+        Eliminar
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Cancelar
+    </a>
+
+</form>

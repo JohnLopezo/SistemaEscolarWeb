@@ -1,0 +1,80 @@
+@model SistemaEscolarWeb.Models.Alumno
+
+<h2>Editar Alumno</h2>
+
+<form asp-action="Edit" method="post">
+
+    <input asp-for="Id" type="hidden" />
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Matricula"></label>
+        <input asp-for="Matricula" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Nombre"></label>
+        <input asp-for="Nombre" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Apellidopaterno"></label>
+        <input asp-for="Apellidopaterno" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Apellidomaterno"></label>
+        <input asp-for="Apellidomaterno" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Correo"></label>
+        <input asp-for="Correo" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Telefono"></label>
+        <input asp-for="Telefono" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Fechanacimiento"></label>
+        <input asp-for="Fechanacimiento"
+               type="date"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Carrera</label>
+
+        <select asp-for="Carreraid" class="form-control">
+
+            @foreach (var carrera in ViewBag.Carreras)
+            {
+                <option value="@carrera.Id">
+                    @carrera.Nombre
+                </option>
+            }
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Estado</label>
+
+        <select asp-for="Activo" class="form-control">
+            <option value="true">Activo</option>
+            <option value="false">Inactivo</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        Actualizar
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Regresar
+    </a>
+
+</form>

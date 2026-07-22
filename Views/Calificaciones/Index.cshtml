@@ -1,0 +1,91 @@
+@model IEnumerable<SistemaEscolarWeb.Models.Calificacione>
+
+<h2>Calificaciones</h2>
+
+<p>
+    <a asp-action="Create"
+       class="btn btn-primary">
+        Nueva Calificación
+    </a>
+</p>
+
+<table class="table table-bordered table-striped">
+
+    <thead>
+        <tr>
+            <th>Alumno</th>
+            <th>Materia</th>
+            <th>Maestro</th>
+            <th>Periodo</th>
+            <th>Calificación</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @foreach(var item in Model)
+        {
+            <tr>
+
+                <td>
+                    @item.Alumno.Nombre
+                    @item.Alumno.Apellidopaterno
+                </td>
+
+                <td>
+                    @item.Materia.Nombre
+                </td>
+
+                <td>
+                    @item.Maestro.Nombre
+                    @item.Maestro.Apellidopaterno
+                </td>
+
+                <td>
+                    @item.Periodo.Nombre
+                </td>
+
+                <td>
+                    @item.Calificacion
+                </td>
+
+                <td>
+                    @if(item.Calificacion >= 7)
+                    {
+                        <span class="badge bg-success">
+                            Aprobado
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">
+                            Reprobado
+                        </span>
+                    }
+                </td>
+
+                <td>
+
+                    <a asp-action="Edit"
+                       asp-route-id="@item.Id"
+                       class="btn btn-warning btn-sm">
+                        Editar
+                    </a>
+
+                    <a asp-action="Delete"
+                       asp-route-id="@item.Id"
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('¿Eliminar registro?');">
+                        Eliminar
+                    </a>
+
+                </td>
+
+            </tr>
+        }
+
+    </tbody>
+
+</table>

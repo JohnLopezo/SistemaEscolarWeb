@@ -1,0 +1,78 @@
+@model SistemaEscolarWeb.Models.Inscripcione
+
+<h2>Nueva Inscripción</h2>
+
+<form asp-action="Create" method="post">
+
+    <div class="mb-3">
+
+        <label>Alumno</label>
+
+        <select asp-for="Alumnoid" class="form-control">
+
+            @foreach (var alumno in ViewBag.Alumnos)
+            {
+                <option value="@alumno.Id">
+                    @alumno.Nombre @alumno.Apellidopaterno
+                </option>
+            }
+
+        </select>
+
+    </div>
+
+    <div class="mb-3">
+
+        <label>Materia</label>
+
+        <select asp-for="Materiaid" class="form-control">
+
+            @foreach (var materia in ViewBag.Materias)
+            {
+                <option value="@materia.Id">
+                    @materia.Nombre
+                </option>
+            }
+
+        </select>
+
+    </div>
+
+    <div class="mb-3">
+
+        <label>Periodo Escolar</label>
+
+        <select asp-for="Periodoid" class="form-control">
+
+            @foreach (var periodo in ViewBag.Periodos)
+            {
+                <option value="@periodo.Id">
+                    @periodo.Nombre
+                </option>
+            }
+
+        </select>
+
+    </div>
+
+    <div class="mb-3">
+
+        <label asp-for="Fechainscripcion"></label>
+
+        <input asp-for="Fechainscripcion"
+               type="datetime-local"
+               class="form-control" />
+
+    </div>
+
+    <button type="submit"
+            class="btn btn-success">
+        Guardar
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Regresar
+    </a>
+
+</form>

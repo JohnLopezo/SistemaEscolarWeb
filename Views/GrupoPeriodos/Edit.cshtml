@@ -1,0 +1,53 @@
+@model SistemaEscolarWeb.Models.Grupoperiodo
+
+<h2>Editar Asignación</h2>
+
+<form asp-action="Edit" method="post">
+
+    <input asp-for="Id" type="hidden"/>
+
+    <div class="mb-3">
+
+        <label>Grupo</label>
+
+        <select asp-for="Grupoid" class="form-control">
+
+            @foreach(var grupo in ViewBag.Grupos)
+            {
+                <option value="@grupo.Id">
+                    @grupo.Nombre
+                </option>
+            }
+
+        </select>
+
+    </div>
+
+    <div class="mb-3">
+
+        <label>Período Escolar</label>
+
+        <select asp-for="Periodoid" class="form-control">
+
+            @foreach(var periodo in ViewBag.Periodos)
+            {
+                <option value="@periodo.Id">
+                    @periodo.Nombre
+                </option>
+            }
+
+        </select>
+
+    </div>
+
+    <button type="submit"
+            class="btn btn-success">
+        Actualizar
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Regresar
+    </a>
+
+</form>

@@ -1,0 +1,93 @@
+@model SistemaEscolarWeb.Models.Pago
+
+<h2>Editar Pago</h2>
+
+<form asp-action="Edit" method="post">
+
+    <input asp-for="Id" type="hidden" />
+
+    <div class="mb-3">
+        <label>Alumno</label>
+
+        <select asp-for="Alumnoid" class="form-control">
+
+            @foreach(var alumno in ViewBag.Alumnos)
+            {
+                <option value="@alumno.Id"
+                        selected="@(alumno.Id == Model.Alumnoid)">
+                    @alumno.Nombre @alumno.Apellidopaterno
+                </option>
+            }
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Concepto</label>
+
+        <select asp-for="Conceptopagoid" class="form-control">
+
+            @foreach(var concepto in ViewBag.Conceptos)
+            {
+                <option value="@concepto.Id"
+                        selected="@(concepto.Id == Model.Conceptopagoid)">
+                    @concepto.Nombre
+                </option>
+            }
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Monto</label>
+
+        <input asp-for="Monto"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Fecha de Pago</label>
+
+        <input asp-for="Fechapago"
+               type="datetime-local"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Referencia</label>
+
+        <input asp-for="Referencia"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Observaciones</label>
+
+        <textarea asp-for="Observaciones"
+                  class="form-control"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label>Estatus</label>
+
+        <select asp-for="Estatus"
+                class="form-control">
+
+            <option value="Pagado">Pagado</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Cancelado">Cancelado</option>
+
+        </select>
+    </div>
+
+    <button type="submit"
+            class="btn btn-success">
+        Actualizar
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Regresar
+    </a>
+
+</form>

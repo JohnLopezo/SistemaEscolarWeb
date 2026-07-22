@@ -1,0 +1,87 @@
+@model IEnumerable<SistemaEscolarWeb.Models.Adeudo>
+
+<h2>Adeudos</h2>
+
+<p>
+    <a asp-action="Create"
+       class="btn btn-primary">
+        Nuevo Adeudo
+    </a>
+</p>
+
+<table class="table table-bordered">
+
+    <thead>
+        <tr>
+            <th>Alumno</th>
+            <th>Concepto</th>
+            <th>Monto</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+    @foreach(var item in Model)
+    {
+        <tr>
+
+            <td>
+                @item.Alumno?.Nombre
+                @item.Alumno?.Apellidopaterno
+            </td>
+
+            <td>
+                @item.Conceptopago?.Nombre
+            </td>
+
+            <td>
+                @item.Monto
+            </td>
+
+            <td>
+                @item.Fechageneracion?.ToString("dd/MM/yyyy")
+            </td>
+
+            <td>
+
+                @if(item.Pagado == true)
+                {
+                    <span class="badge bg-success">
+                        Pagado
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">
+                        Pendiente
+                    </span>
+                }
+
+            </td>
+
+            <td>
+
+                <a asp-action="Edit"
+                   asp-route-id="@item.Id"
+                   class="btn btn-warning btn-sm">
+                    Editar
+                </a>
+
+                <a asp-action="Delete"
+                   asp-route-id="@item.Id"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('¿Eliminar adeudo?');">
+                    Eliminar
+                </a>
+
+            </td>
+
+        </tr>
+    }
+
+    </tbody>
+
+</table>
