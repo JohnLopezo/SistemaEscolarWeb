@@ -1,4 +1,5 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using SistemaEscolarWeb.Models;
 
@@ -13,112 +14,145 @@ namespace SistemaEscolarWeb.Controllers
             _context = context;
         }
 
-        // LISTADO
-        public IActionResult Index()
+        // ─────────────────────────  LISTADO  ─────────────────────────
+        public async Task<IActionResult> Index(string? buscar)
         {
-            var alumnos = _context.Alumnos
-                                  .Include(a => a.Carrera)
-                                  .ToList();
+            var query = _context.Alumnos
+                                .Include(a => a.Carrera)
+                                .AsNoTracking()
+                                .AsQueryable();
 
-            return View(alumnos);
+            if (!string.IsNullOrWhiteSpace(buscar))
+            {
+                buscar = buscar.Trim();
+                query = query.Where(a =>
+                    a.Nombre.Contains(buscar) ||
+                    a.Apellidopaterno.Contains(buscar) ||
+                    a.Matricula.Contains(buscar));
+            }
+
+            ViewBag.Buscar = buscar;
+            return View(await query.OrderBy(a => a.Matricula).ToListAsync());
         }
 
-        // CREAR
+        // ─────────────────────────  CREATE (GET)  ─────────────────────────
         [HttpGet]
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            ViewBag.Carreras = _context.Carreras
-                                       .Where(c => c.Activa == true)
-                                       .ToList();
-
+            await CargarCarrerasAsync();
             return View();
         }
 
+        // ─────────────────────────  CREATE (POST)  ─────────────────────────
         [HttpPost]
-        public IActionResult Create(Alumno alumno)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(Alumno alumno)
         {
-            ModelState.Remove("Carrera");
+            ModelState.Remove(nameof(Alumno.Carrera));
 
             if (ModelState.IsValid)
             {
-                _context.Alumnos.Add(alumno);
-                _context.SaveChanges();
+                // Validar matrícula única
+                var existe = await _context.Alumnos
+                    .AnyAsync(a => a.Matricula == alumno.Matricula);
 
-                return RedirectToAction(nameof(Index));
+                if (existe)
+                {
+                    ModelState.AddModelError(nameof(Alumno.Matricula),
+                        "Ya existe un alumno con esa matrícula.");
+                }
+                else
+                {
+                    _context.Alumnos.Add(alumno);
+                    await _context.SaveChangesAsync();
+                    TempData["Msg"] = "Alumno creado correctamente.";
+                    return RedirectToAction(nameof(Index));
+                }
             }
 
-            ViewBag.Carreras = _context.Carreras
-                                       .Where(c => c.Activa == true)
-                                       .ToList();
-
+            await CargarCarrerasAsync(alumno.Carreraid);
             return View(alumno);
         }
 
-        // EDITAR
+        // ─────────────────────────  EDIT (GET)  ─────────────────────────
         [HttpGet]
-        public IActionResult Edit(int id)
+        public async Task<IActionResult> Edit(int id)
         {
-            var alumno = _context.Alumnos.Find(id);
+            var alumno = await _context.Alumnos.FindAsync(id);
+            if (alumno == null) return NotFound();
 
-            if (alumno == null)
-                return NotFound();
-
-            ViewBag.Carreras = _context.Carreras
-                                       .Where(c => c.Activa == true)
-                                       .ToList();
-
+            await CargarCarrerasAsync(alumno.Carreraid);
             return View(alumno);
         }
 
+        // ─────────────────────────  EDIT (POST)  ─────────────────────────
         [HttpPost]
-        public IActionResult Edit(int id, Alumno alumno)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Alumno alumno)
         {
-            if (id != alumno.Id)
-                return NotFound();
+            if (id != alumno.Id) return NotFound();
 
-            ModelState.Remove("Carrera");
+            ModelState.Remove(nameof(Alumno.Carrera));
 
             if (ModelState.IsValid)
             {
-                _context.Alumnos.Update(alumno);
-                _context.SaveChanges();
-
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    _context.Alumnos.Update(alumno);
+                    await _context.SaveChangesAsync();
+                    TempData["Msg"] = "Alumno actualizado.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!_context.Alumnos.Any(a => a.Id == id)) return NotFound();
+                    throw;
+                }
             }
 
-            ViewBag.Carreras = _context.Carreras
-                                       .Where(c => c.Activa == true)
-                                       .ToList();
-
+            await CargarCarrerasAsync(alumno.Carreraid);
             return View(alumno);
         }
 
-        // ELIMINAR
+        // ─────────────────────────  DELETE (GET)  ─────────────────────────
         [HttpGet]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var alumno = _context.Alumnos
-                                 .Include(a => a.Carrera)
-                                 .FirstOrDefault(a => a.Id == id);
+            var alumno = await _context.Alumnos
+                .Include(a => a.Carrera)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(a => a.Id == id);
 
-            if (alumno == null)
-                return NotFound();
-
+            if (alumno == null) return NotFound();
             return View(alumno);
         }
 
+        // ─────────────────────────  DELETE (POST)  ─────────────────────────
         [HttpPost, ActionName("Delete")]
-        public IActionResult DeleteConfirmed(int id)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var alumno = _context.Alumnos.Find(id);
-
+            var alumno = await _context.Alumnos.FindAsync(id);
             if (alumno != null)
             {
                 _context.Alumnos.Remove(alumno);
-                _context.SaveChanges();
+                await _context.SaveChangesAsync();
+                TempData["Msg"] = "Alumno eliminado.";
             }
-
             return RedirectToAction(nameof(Index));
+        }
+
+        // ─────────────────────────  HELPERS  ─────────────────────────
+        private async Task CargarCarrerasAsync(int? seleccionado = null)
+        {
+            var carreras = await _context.Carreras
+                .Where(c => c.Activa == true)
+                .OrderBy(c => c.Nombre)
+                .AsNoTracking()
+                .ToListAsync();
+
+            // SelectList es más idiomático que ViewBag con listas crudas
+            ViewBag.Carreras = new SelectList(carreras, "Id", "Nombre", seleccionado);
         }
     }
 }
