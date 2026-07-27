@@ -1,0 +1,122 @@
+﻿@model SistemaEscolarWeb.ViewModels.LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Iniciar sesión";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Sistema Escolar</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        .login-card {
+            max-width: 420px;
+            width: 100%;
+            border: none;
+            border-radius: 1rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,.25);
+            overflow: hidden;
+        }
+        .login-header {
+            background: #0b1f4a;
+            color: #fff;
+            padding: 2rem 1.5rem 1.5rem;
+            text-align: center;
+        }
+        .login-header .avatar {
+            width: 72px; height: 72px;
+            background: #fff;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center; justify-content: center;
+            font-size: 2rem;
+            color: #0b1f4a;
+            margin-bottom: .75rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,.2);
+        }
+        .login-header h4 { margin-bottom: 0; font-weight: 600; }
+        .btn-login {
+            background: #0b1f4a;
+            border: none;
+            font-weight: 600;
+            letter-spacing: .5px;
+        }
+        .btn-login:hover { background: #143173; }
+        .form-control:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 .2rem rgba(59,130,246,.15);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card login-card">
+                    <div class="login-header">
+                        <div class="avatar">🎓</div>
+                        <h4>Sistema Escolar</h4>
+                        <small class="opacity-75">Ingresa tus credenciales para continuar</small>
+                    </div>
+                    <div class="card-body p-4">
+                        @if (TempData["Aviso"] != null)
+                        {
+                            <div class="alert alert-info small py-2">@TempData["Aviso"]</div>
+                        }
+                        <form asp-action="Login" method="post" novalidate autocomplete="on">
+                            <input type="hidden" asp-for="ReturnUrl" />
+
+                            <div asp-validation-summary="ModelOnly"
+                                 class="alert alert-danger py-2 small"
+                                 role="alert"></div>
+
+                            <div class="mb-3">
+                                <label asp-for="Usuario" class="form-label fw-semibold"></label>
+                                <input asp-for="Usuario"
+                                       class="form-control form-control-lg"
+                                       autocomplete="username"
+                                       autofocus />
+                                <span asp-validation-for="Usuario" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Password" class="form-label fw-semibold"></label>
+                                <input asp-for="Password"
+                                       type="password"
+                                       class="form-control form-control-lg"
+                                       autocomplete="current-password" />
+                                <span asp-validation-for="Password" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input asp-for="RememberMe" class="form-check-input" />
+                                <label asp-for="RememberMe" class="form-check-label small"></label>
+                            </div>
+
+                            <button type="submit" class="btn btn-login btn-lg w-100 text-white">
+                                Ingresar
+                            </button>
+                        </form>
+                    </div>
+                    <div class="card-footer bg-white border-0 text-center pb-3">
+                        <small class="text-muted">© @DateTime.Now.Year Sistema Escolar</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

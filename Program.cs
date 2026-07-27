@@ -1,5 +1,12 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.EntityFrameworkCore;
 using SistemaEscolarWeb.Models;
+using SistemaEscolarWeb.Services;
+using SistemaEscolarWeb.Filters;
+using System;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,7 +27,6 @@ builder.Services.AddDbContext<SistemaEscolarContext>(options =>
                              "No se encontró la cadena de conexión 'PostgreSqlConnection' en appsettings.json.");
             options.UseNpgsql(pgConn);
             break;
-
         case "SqlServer":
         default:
             var sqlConn = builder.Configuration.GetConnectionString("SqlServerConnection")
@@ -30,21 +36,30 @@ builder.Services.AddDbContext<SistemaEscolarContext>(options =>
             break;
     }
 
-    // Solo activar detalles en desarrollo
     if (builder.Environment.IsDevelopment())
     {
         options.EnableDetailedErrors();
-        options.EnableSensitiveDataLogging();
+        // options.EnableSensitiveDataLogging(); // logs muy verbosos - activar solo para debug
     }
 });
 
-// El contexto necesita saber el proveedor para elegir el SQL correcto
-// en OnModelCreating (defaults, tipos de columnas, etc.)
 SistemaEscolarContext.DatabaseProvider = databaseProvider;
 
-builder.Services.AddControllersWithViews();
+// [MÓDULO 1] MVC con política de autorización GLOBAL (autenticación)
+// [MÓDULO 2] + Filtro de autorización dinámica (permisos por módulo)
+builder.Services.AddControllersWithViews(options =>
+{
+    var policy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+    options.Filters.Add(new AuthorizeFilter(policy));
 
-// Sesión (útil para login más adelante)
+    // Añade el filtro dinámico como filtro global.
+    // Se resuelve por DI (service type), no como instancia.
+    options.Filters.Add<AutorizacionDinamicaFilter>();
+});
+
+// Sesión
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -52,6 +67,38 @@ builder.Services.AddSession(options =>
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
+
+// [MÓDULO 1] Autenticación por cookies
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Cuenta/Login";
+        options.LogoutPath = "/Cuenta/Logout";
+        options.AccessDeniedPath = "/Cuenta/AccessDenied";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+
+        options.Cookie.Name = "SistemaEscolar.Auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+
+        //Cuando pongas el sistema en producción con HTTPS real, edita Program.cs y cambia:
+        //options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        //por:
+        //options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    });
+
+builder.Services.AddAuthorization();
+
+// [MÓDULO 1] Servicios de aplicación
+builder.Services.AddScoped<IAuthService, AuthService>();
+
+// [MÓDULO 2] Servicios de autorización dinámica
+builder.Services.AddScoped<IPermisosService, PermisosService>();
+builder.Services.AddScoped<IUserScopeService, UserScopeService>();
+builder.Services.AddScoped<AutorizacionDinamicaFilter>();
 
 var app = builder.Build();
 
@@ -71,6 +118,9 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseSession();
+
+// ⚠️ ORDEN CRÍTICO: Authentication ANTES de Authorization.
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(

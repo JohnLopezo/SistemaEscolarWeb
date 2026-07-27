@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@using System.Security.Claims
+<!DOCTYPE html>
 <html lang="es">
 
 <head>
@@ -13,7 +14,9 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SistemaEscolarWeb.styles.css" asp-append-version="true" />
     <style>
-        *, *::before, *::after { box-sizing: border-box; }
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
 
         html, body {
             height: 100%;
@@ -49,9 +52,18 @@
             scrollbar-color: #3f3f46 transparent;
         }
 
-        #sidebar::-webkit-scrollbar { width: 4px; }
-        #sidebar::-webkit-scrollbar-track { background: transparent; }
-        #sidebar::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 4px; }
+            #sidebar::-webkit-scrollbar {
+                width: 4px;
+            }
+
+            #sidebar::-webkit-scrollbar-track {
+                background: transparent;
+            }
+
+            #sidebar::-webkit-scrollbar-thumb {
+                background: #3f3f46;
+                border-radius: 4px;
+            }
 
         /* Brand */
         .sb-brand {
@@ -79,9 +91,14 @@
             transition: border-radius 0.22s;
         }
 
-        .sb-brand:hover .sb-logo { background: #6d28d9; }
+        .sb-brand:hover .sb-logo {
+            background: #6d28d9;
+        }
 
-        .sb-text { overflow: hidden; }
+        .sb-text {
+            overflow: hidden;
+        }
+
         .sb-name {
             font-size: 13.5px;
             font-weight: 600;
@@ -89,6 +106,7 @@
             letter-spacing: -0.01em;
             white-space: nowrap;
         }
+
         .sb-sub {
             font-size: 11px;
             color: #71717a;
@@ -115,54 +133,58 @@
             margin: 0;
         }
 
-        .sb-nav .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            padding: 7px 11px;
-            margin: 1px 8px;
-            border-radius: 7px;
-            font-size: 13px;
-            font-weight: 400;
-            color: #a1a1aa;
-            text-decoration: none;
-            transition: background 0.12s, color 0.12s;
-            white-space: nowrap;
-            overflow: hidden;
-        }
+            .sb-nav .nav-link {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                padding: 7px 11px;
+                margin: 1px 8px;
+                border-radius: 7px;
+                font-size: 13px;
+                font-weight: 400;
+                color: #a1a1aa;
+                text-decoration: none;
+                transition: background 0.12s, color 0.12s;
+                white-space: nowrap;
+                overflow: hidden;
+            }
 
-        .sb-nav .nav-link i {
-            font-size: 17px;
-            min-width: 20px;
-            color: #52525b;
-            transition: color 0.12s;
-        }
+                .sb-nav .nav-link i {
+                    font-size: 17px;
+                    min-width: 20px;
+                    color: #52525b;
+                    transition: color 0.12s;
+                }
 
-        .sb-nav .nav-link:hover {
-            background: rgba(255,255,255,0.07);
-            color: #e4e4e7;
-        }
+                .sb-nav .nav-link:hover {
+                    background: rgba(255,255,255,0.07);
+                    color: #e4e4e7;
+                }
 
-        .sb-nav .nav-link:hover i { color: #a78bfa; }
+                    .sb-nav .nav-link:hover i {
+                        color: #a78bfa;
+                    }
 
-        .sb-nav .nav-link.active {
-            background: rgba(124,58,237,0.18);
-            color: #c4b5fd;
-            font-weight: 500;
-        }
+                .sb-nav .nav-link.active {
+                    background: rgba(124,58,237,0.18);
+                    color: #c4b5fd;
+                    font-weight: 500;
+                }
 
-        .sb-nav .nav-link.active i { color: #a78bfa; }
+                    .sb-nav .nav-link.active i {
+                        color: #a78bfa;
+                    }
 
-        .sb-nav .nav-link .nav-badge {
-            margin-left: auto;
-            background: #7c3aed;
-            color: #ede9fe;
-            font-size: 10px;
-            font-weight: 600;
-            padding: 1px 7px;
-            border-radius: 20px;
-            flex-shrink: 0;
-        }
+                .sb-nav .nav-link .nav-badge {
+                    margin-left: auto;
+                    background: #7c3aed;
+                    color: #ede9fe;
+                    font-size: 10px;
+                    font-weight: 600;
+                    padding: 1px 7px;
+                    border-radius: 20px;
+                    flex-shrink: 0;
+                }
 
         /* Collapsed state */
         #sidebar.collapsed {
@@ -170,30 +192,32 @@
             min-width: 60px;
         }
 
-        #sidebar.collapsed .sb-text,
-        #sidebar.collapsed .sb-section,
-        #sidebar.collapsed .nav-link span,
-        #sidebar.collapsed .nav-link .nav-badge {
-            display: none;
-        }
+            #sidebar.collapsed .sb-text,
+            #sidebar.collapsed .sb-section,
+            #sidebar.collapsed .nav-link span,
+            #sidebar.collapsed .nav-link .nav-badge {
+                display: none;
+            }
 
-        #sidebar.collapsed .sb-brand {
-            justify-content: center;
-            padding: 15px 0;
-        }
+            #sidebar.collapsed .sb-brand {
+                justify-content: center;
+                padding: 15px 0;
+            }
 
-        #sidebar.collapsed .sb-nav .nav-link {
-            justify-content: center;
-            margin: 2px 8px;
-            padding: 8px;
-        }
+            #sidebar.collapsed .sb-nav .nav-link {
+                justify-content: center;
+                margin: 2px 8px;
+                padding: 8px;
+            }
 
-        #sidebar.collapsed .sb-nav .nav-link i {
-            font-size: 19px;
-            min-width: auto;
-        }
+                #sidebar.collapsed .sb-nav .nav-link i {
+                    font-size: 19px;
+                    min-width: auto;
+                }
 
-        #sidebar.collapsed .sb-logo { border-radius: 50%; }
+            #sidebar.collapsed .sb-logo {
+                border-radius: 50%;
+            }
 
         /* ── Main wrapper ── */
         .main-wrapper {
@@ -240,10 +264,10 @@
             flex-shrink: 0;
         }
 
-        #sidebarToggle:hover {
-            background: #f3f4f6;
-            border-color: #d1d5db;
-        }
+            #sidebarToggle:hover {
+                background: #f3f4f6;
+                border-color: #d1d5db;
+            }
 
         .topbar-breadcrumb {
             display: flex;
@@ -253,10 +277,10 @@
             color: #9ca3af;
         }
 
-        .topbar-breadcrumb .current {
-            color: #111827;
-            font-weight: 500;
-        }
+            .topbar-breadcrumb .current {
+                color: #111827;
+                font-weight: 500;
+            }
 
         .topbar-right {
             display: flex;
@@ -279,7 +303,9 @@
             transition: background 0.12s;
         }
 
-        .topbar-icon-btn:hover { background: #f3f4f6; }
+            .topbar-icon-btn:hover {
+                background: #f3f4f6;
+            }
 
         .topbar-avatar {
             width: 34px;
@@ -295,6 +321,10 @@
             cursor: pointer;
             margin-left: 4px;
         }
+
+            .topbar-avatar:hover {
+                background: #6d28d9;
+            }
 
         /* ── Content ── */
         .content-area {
@@ -315,12 +345,14 @@
             justify-content: space-between;
         }
 
-        footer.main-footer a {
-            color: #7c3aed;
-            text-decoration: none;
-        }
+            footer.main-footer a {
+                color: #7c3aed;
+                text-decoration: none;
+            }
 
-        footer.main-footer a:hover { text-decoration: underline; }
+                footer.main-footer a:hover {
+                    text-decoration: underline;
+                }
 
         /* ── Responsive (móvil) ── */
         @@media (max-width: 768px) {
@@ -330,8 +362,14 @@
                 height: 100vh;
             }
 
-            #sidebar.show { left: 0; box-shadow: 4px 0 20px rgba(0,0,0,0.25); }
-            #sidebar.collapsed { left: -60px; }
+                #sidebar.show {
+                    left: 0;
+                    box-shadow: 4px 0 20px rgba(0,0,0,0.25);
+                }
+
+                #sidebar.collapsed {
+                    left: -60px;
+                }
 
             .sb-overlay {
                 display: none;
@@ -341,8 +379,62 @@
                 z-index: 1029;
             }
 
-            .sb-overlay.show { display: block; }
+                .sb-overlay.show {
+                    display: block;
+                }
         }
+
+        /* ── Ajustes finos para pantallas pequeñas ── */
+        @@media (max-width: 768px) {
+            .topbar {
+                padding: 0 14px;
+            }
+
+            .content-area {
+                padding: 18px 16px;
+            }
+
+            .topbar-right {
+                gap: 4px;
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .topbar-breadcrumb {
+                display: none;
+            }
+
+            .topbar {
+                padding: 0 12px;
+            }
+
+            .topbar-icon-btn {
+                width: 32px;
+                height: 32px;
+                font-size: 16px;
+            }
+
+            .topbar-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 11px;
+            }
+
+            .content-area {
+                padding: 14px 12px;
+            }
+        }
+
+        /* Separación entre secciones cuando el sidebar está colapsado */
+        #sidebar.collapsed .sb-nav {
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+            #sidebar.collapsed .sb-nav:last-of-type {
+                border-bottom: none;
+            }
     </style>
 </head>
 
@@ -453,7 +545,7 @@
                         <span>Adeudos</span>
                     </a>
                 </li>
-                 <li>
+                <li>
                     <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Pagos" ? "active" : "")"
                        asp-controller="Pagos" asp-action="Index">
                         <i class="ti ti-report-money" aria-hidden="true"></i>
@@ -497,7 +589,6 @@
 
         </nav>
         <!-- fin sidebar -->
-
         <!-- ══════════════ MAIN ══════════════ -->
         <div class="main-wrapper">
 
@@ -520,7 +611,51 @@
                     <button class="topbar-icon-btn" title="Configuración" aria-label="Configuración">
                         <i class="ti ti-settings" aria-hidden="true"></i>
                     </button>
-                    <div class="topbar-avatar" title="Mi cuenta" aria-label="Mi cuenta">AD</div>
+
+                    @* ═══ [MÓDULO 1] Avatar dinámico con dropdown ═══ *@
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        var nombreCompleto = User.Identity.Name ?? "";
+                        var rolNombre = User.FindFirstValue(ClaimTypes.Role) ?? "";
+                        var partes = nombreCompleto.Split(new[] { '.', '_', '-' }, StringSplitOptions.RemoveEmptyEntries);
+                        string iniciales;
+                        if (partes.Length >= 2)
+                            iniciales = (partes[0][0].ToString() + partes[1][0].ToString()).ToUpper();
+                        else if (nombreCompleto.Length >= 2)
+                            iniciales = nombreCompleto.Substring(0, 2).ToUpper();
+                        else
+                            iniciales = string.IsNullOrEmpty(nombreCompleto) ? "??" : nombreCompleto.ToUpper();
+
+                        <div class="dropdown">
+                            <button class="topbar-avatar border-0" type="button"
+                                    data-bs-toggle="dropdown" aria-expanded="false" title="Mi cuenta">
+                                @iniciales
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-2" style="min-width: 220px;">
+                                <li class="px-3 py-2">
+                                    <div class="fw-semibold small text-dark">@nombreCompleto</div>
+                                    <div class="mt-1">
+                                        <span class="badge" style="background:#7c3aed;">@rolNombre</span>
+                                    </div>
+                                </li>
+                                <li><hr class="dropdown-divider my-1" /></li>
+                                <li>
+                                    <a class="dropdown-item small" asp-controller="Cuenta" asp-action="CambiarPassword">
+                                        <i class="ti ti-key me-2"></i> Cambiar contraseña
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider my-1" /></li>
+                                <li>
+                                    <form asp-controller="Cuenta" asp-action="Logout" method="post" class="m-0">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="dropdown-item small text-danger">
+                                            <i class="ti ti-logout me-2"></i> Cerrar sesión
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    }
                 </div>
             </header>
 
