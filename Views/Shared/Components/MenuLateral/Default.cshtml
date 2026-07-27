@@ -1,0 +1,43 @@
+@model SistemaEscolarWeb.ViewComponents.MenuLateralModel
+
+@*
+=============================================================================
+  Vista del View Component MenuLateral
+  ---------------------------------------------------------------------------
+  Genera dinámicamente todo el <nav id="sidebar"> del layout con los módulos
+  que el usuario tiene permitidos, agrupados por categoría.
+
+  Toda la maquetación y estilos son heredados del CSS de _Layout.cshtml
+  (clases .sb-brand, .sb-section, .sb-nav, .nav-link, etc.).
+=============================================================================
+*@
+
+<a class="sb-brand" asp-controller="Home" asp-action="Index">
+    <div class="sb-logo"><i class="ti ti-school" aria-hidden="true"></i></div>
+    <div class="sb-text">
+        <div class="sb-name">SistemaEscolar</div>
+        <div class="sb-sub">Panel de control</div>
+    </div>
+</a>
+
+@foreach (var categoria in Model.Categorias)
+{
+    <div class="sb-section">@categoria.Nombre</div>
+    <ul class="sb-nav">
+        @foreach (var m in categoria.Modulos)
+        {
+            var esActivo  = string.Equals(m.Controlador, Model.ControladorActivo,
+                                          StringComparison.OrdinalIgnoreCase);
+            var claseIcono = string.IsNullOrEmpty(m.Icono) ? "ti-point" : m.Icono;
+
+            <li>
+                <a class="nav-link @(esActivo ? "active" : "")"
+                   asp-controller="@m.Controlador"
+                   asp-action="@m.Accion">
+                    <i class="ti @claseIcono" aria-hidden="true"></i>
+                    <span>@m.Nombre</span>
+                </a>
+            </li>
+        }
+    </ul>
+}

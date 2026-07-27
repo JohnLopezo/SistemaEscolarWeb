@@ -7,15 +7,22 @@ namespace SistemaEscolarWeb.Services;
 public class AuthService : IAuthService
 {
     private readonly SistemaEscolarContext _db;
+    private readonly IPermisosService _permisos;      // [MÓDULO 2] nuevo
+    private readonly IUserScopeService _scope;        // [MÓDULO 2] nuevo
     private readonly ILogger<AuthService> _log;
 
-    // Política de bloqueo
     private const int MaxIntentos = 5;
     private static readonly TimeSpan DuracionBloqueo = TimeSpan.FromMinutes(15);
 
-    public AuthService(SistemaEscolarContext db, ILogger<AuthService> log)
+    public AuthService(
+        SistemaEscolarContext db,
+        IPermisosService permisos,
+        IUserScopeService scope,
+        ILogger<AuthService> log)
     {
         _db = db;
+        _permisos = permisos;
+        _scope = scope;
         _log = log;
     }
 
@@ -24,8 +31,6 @@ public class AuthService : IAuthService
     // ---------------------------------------------------------------------
     public async Task<AuthResult> AutenticarAsync(string usuario, string password, string? ip)
     {
-        // Nota: la entidad tiene la propiedad Usuario1 porque EF renombra el
-        // campo cuando choca con el nombre de la clase. Es intencional.
         var user = await _db.Usuarios
             .Include(u => u.Rol)
             .FirstOrDefaultAsync(u => u.Usuario1 == usuario);
@@ -88,6 +93,10 @@ public class AuthService : IAuthService
         user.Bloqueadohasta = null;
         user.Fechaultimoacceso = DateTime.Now;
 
+        // Asegurar que exista un securitystamp (si es null, se genera uno)
+        if (string.IsNullOrEmpty(user.Securitystamp))
+            user.Securitystamp = Guid.NewGuid().ToString("N");
+
         // Rehash automático si el work factor quedó desactualizado
         if (PasswordHasher.NecesitaRehash(user.Passwordhash))
             user.Passwordhash = PasswordHasher.Hash(password);
@@ -95,11 +104,18 @@ public class AuthService : IAuthService
         await _db.SaveChangesAsync();
         await RegistrarAccesoAsync(user.Id, "LOGIN EXITOSO", ip);
 
+        // ---------- [MÓDULO 2] Cargar autorización dinámica ----------
+        var moduloIds = await _permisos.ObtenerModuloIdsVisiblesAsync(user.Rolid ?? 0);
+        var carreraIds = await _scope.ObtenerCarreraIdsCoordinadasAsync(user.Id);
+
         return new AuthResult
         {
             Exito = true,
             Usuario = user,
-            DebeCambiarPassword = user.Debecambiarpassword
+            DebeCambiarPassword = user.Debecambiarpassword,
+            ModuloIds = moduloIds,
+            CarreraIds = carreraIds,
+            SecurityStamp = user.Securitystamp
         };
     }
 
@@ -116,6 +132,10 @@ public class AuthService : IAuthService
 
         user.Passwordhash = PasswordHasher.Hash(passwordNueva);
         user.Debecambiarpassword = false;
+
+        // Cambiar contraseña también invalida cualquier otra sesión activa del usuario
+        user.Securitystamp = Guid.NewGuid().ToString("N");
+
         await _db.SaveChangesAsync();
         await RegistrarAccesoAsync(user.Id, "CAMBIO DE CONTRASEÑA", null);
         return true;
@@ -139,7 +159,6 @@ public class AuthService : IAuthService
         }
         catch (Exception ex)
         {
-            // Un fallo de bitácora NO debe tumbar el login. Solo lo registramos.
             _log.LogError(ex, "Error al registrar bitácora de acceso.");
         }
     }

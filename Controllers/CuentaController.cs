@@ -9,8 +9,9 @@ using SistemaEscolarWeb.ViewModels;
 namespace SistemaEscolarWeb.Controllers;
 
 /// <summary>
-/// Controlador de autenticación. Contiene las únicas acciones públicas del
-/// sistema; todo lo demás requiere sesión (política global en Program.cs).
+/// Controlador de autenticación.
+/// Actualizado en Módulo 2 para guardar claims de módulos permitidos,
+/// carreras coordinadas y securitystamp.
 /// </summary>
 [AllowAnonymous]
 public class CuentaController : Controller
@@ -22,22 +23,15 @@ public class CuentaController : Controller
         _auth = auth;
     }
 
-    // ---------------------------------------------------------------------
-    // GET: /Cuenta/Login
-    // ---------------------------------------------------------------------
     [HttpGet]
     public IActionResult Login(string? returnUrl = null)
     {
-        // Si ya está autenticado, no tiene caso mostrar la pantalla de login
         if (User.Identity?.IsAuthenticated == true)
             return RedirectToAction("Index", "Home");
 
         return View(new LoginViewModel { ReturnUrl = returnUrl });
     }
 
-    // ---------------------------------------------------------------------
-    // POST: /Cuenta/Login
-    // ---------------------------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel modelo)
@@ -60,7 +54,12 @@ public class CuentaController : Controller
             new(ClaimTypes.Name,           resultado.Usuario.Usuario1),
             new(ClaimTypes.Email,          resultado.Usuario.Correo ?? string.Empty),
             new(ClaimTypes.Role,           resultado.Usuario.Rol?.Nombre ?? "SINROL"),
-            new("RolId",                   resultado.Usuario.Rolid?.ToString() ?? "0")
+            new("RolId",                   resultado.Usuario.Rolid?.ToString() ?? "0"),
+
+            // ---------- [MÓDULO 2] Nuevos claims ----------
+            new("Modulos",       string.Join(",", resultado.ModuloIds)),
+            new("Carreras",      string.Join(",", resultado.CarreraIds)),
+            new("SecurityStamp", resultado.SecurityStamp ?? string.Empty)
         };
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -78,23 +77,18 @@ public class CuentaController : Controller
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme, principal, props);
 
-        // Si el usuario debe cambiar contraseña (semilla o forzado por admin), lo forzamos
         if (resultado.DebeCambiarPassword)
         {
             TempData["Aviso"] = "Debes cambiar tu contraseña temporal antes de continuar.";
             return RedirectToAction(nameof(CambiarPassword));
         }
 
-        // Redirección segura (bloqueo de open-redirect)
         if (!string.IsNullOrEmpty(modelo.ReturnUrl) && Url.IsLocalUrl(modelo.ReturnUrl))
             return Redirect(modelo.ReturnUrl);
 
         return RedirectToAction("Index", "Home");
     }
 
-    // ---------------------------------------------------------------------
-    // POST: /Cuenta/Logout
-    // ---------------------------------------------------------------------
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
@@ -109,16 +103,10 @@ public class CuentaController : Controller
         return RedirectToAction(nameof(Login));
     }
 
-    // ---------------------------------------------------------------------
-    // GET: /Cuenta/CambiarPassword
-    // ---------------------------------------------------------------------
     [HttpGet]
     [Authorize]
     public IActionResult CambiarPassword() => View();
 
-    // ---------------------------------------------------------------------
-    // POST: /Cuenta/CambiarPassword
-    // ---------------------------------------------------------------------
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
@@ -136,15 +124,11 @@ public class CuentaController : Controller
             return View(modelo);
         }
 
-        // Forzar re-login con la nueva contraseña
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         TempData["Aviso"] = "Contraseña actualizada correctamente. Inicia sesión de nuevo.";
         return RedirectToAction(nameof(Login));
     }
 
-    // ---------------------------------------------------------------------
-    // GET: /Cuenta/AccessDenied
-    // ---------------------------------------------------------------------
     [HttpGet]
     public IActionResult AccessDenied() => View();
 }
