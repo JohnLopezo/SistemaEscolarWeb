@@ -1,0 +1,99 @@
+@model SistemaEscolarWeb.ViewModels.WizardPaso1ViewModel
+@{
+    ViewData["Title"] = "Nuevo usuario · Datos básicos";
+}
+
+@await Html.PartialAsync("_WizardProgreso", 1)
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="mb-1 fw-semibold">Paso 1 · Datos básicos</h5>
+                <p class="small text-muted">Empecemos con la información esencial de la cuenta.</p>
+                <hr class="my-3" />
+
+                <form asp-action="Wizard" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Usuario" class="form-label fw-semibold small"></label>
+                            <input asp-for="Usuario" class="form-control" placeholder="ej. jperez" />
+                            <span asp-validation-for="Usuario" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Correo" class="form-label fw-semibold small"></label>
+                            <input asp-for="Correo" type="email" class="form-control" placeholder="usuario@dominio.com" />
+                            <span asp-validation-for="Correo" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 d-flex align-items-end">
+                            <div class="form-check form-switch">
+                                <input asp-for="Activo" class="form-check-input" role="switch" />
+                                <label asp-for="Activo" class="form-check-label"></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+                    <h6 class="fw-semibold mb-3">Contraseña temporal</h6>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="OpcionPassword" id="optDefault"
+                                   value="default" checked="@(Model.OpcionPassword == "default" || Model.OpcionPassword == "")" />
+                            <label class="form-check-label" for="optDefault">
+                                <strong>Contraseña por defecto:</strong> <code>Cambiar123$</code>
+                                <div class="small text-muted">El usuario deberá cambiarla en su primer login.</div>
+                            </label>
+                        </div>
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="radio" name="OpcionPassword" id="optGenerada"
+                                   value="generada" checked="@(Model.OpcionPassword == "generada")" />
+                            <label class="form-check-label" for="optGenerada">
+                                <strong>Generar aleatoria segura</strong>
+                                <div class="small text-muted">14 caracteres, se muestra una sola vez al final.</div>
+                            </label>
+                        </div>
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="radio" name="OpcionPassword" id="optManual"
+                                   value="manual" checked="@(Model.OpcionPassword == "manual")" />
+                            <label class="form-check-label" for="optManual">
+                                <strong>Contraseña manual</strong>
+                                <div class="small text-muted">Mínimo 8 caracteres.</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="grpManual" class="mb-3" style="display:none;">
+                        <label asp-for="PasswordManual" class="form-label fw-semibold small"></label>
+                        <input asp-for="PasswordManual" type="text" class="form-control" />
+                        <span asp-validation-for="PasswordManual" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="ti ti-x me-1"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary" style="background:#7c3aed;border-color:#7c3aed;">
+                            Siguiente <i class="ti ti-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function togglePassManual() {
+            const opt = document.querySelector('input[name="OpcionPassword"]:checked');
+            document.getElementById('grpManual').style.display =
+                opt?.value === 'manual' ? 'block' : 'none';
+        }
+        document.querySelectorAll('input[name="OpcionPassword"]').forEach(r =>
+            r.addEventListener('change', togglePassManual));
+        togglePassManual();
+    </script>
+}

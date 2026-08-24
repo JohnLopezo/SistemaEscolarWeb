@@ -3,24 +3,16 @@
 namespace SistemaEscolarWeb.Models;
 
 // =============================================================================
-// Módulo 1 · Seguridad Base
-// Configuración fluent de las columnas nuevas agregadas a dbo.usuarios.
-// Se implementa via el hook OnModelCreatingPartial que EF Core scaffolding
-// invoca automáticamente al final de OnModelCreating.
+// Módulo 1 · Seguridad Base — ACTUALIZADO en Módulo 2
 // -----------------------------------------------------------------------------
-// IMPORTANTE:
-// Verifica que tu SistemaEscolarContext.cs generado contenga al final del
-// método OnModelCreating la línea:
-//
-//     OnModelCreatingPartial(modelBuilder);
-//
-// Si NO existe (algunas versiones antiguas del scaffolding la omiten), agrégala
-// manualmente al final del método OnModelCreating. Es una llamada segura.
+// Contiene la implementación única del método partial OnModelCreatingPartial.
+// Desde aquí encadenamos las configuraciones de los módulos siguientes.
 // =============================================================================
 public partial class SistemaEscolarContext
 {
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder)
     {
+        // -------------- [MÓDULO 1] Columnas de seguridad en Usuario ----------
         modelBuilder.Entity<Usuario>(entity =>
         {
             entity.Property(e => e.Intentosfallidos)
@@ -47,5 +39,10 @@ public partial class SistemaEscolarContext
                   .HasColumnName("tokenexpira")
                   .HasColumnType("datetime");
         });
+
+        // -------------- [MÓDULO 2] Configuración de autorización dinámica ----
+        // Registra Modulos, Rolemodulos, Coordinadorcarreras y las nuevas
+        // propiedades de Usuario/Role/Carrera.
+        ConfigurarAutorizacion(modelBuilder);
     }
 }

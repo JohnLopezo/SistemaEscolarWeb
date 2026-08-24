@@ -1,0 +1,69 @@
+@model SistemaEscolarWeb.ViewModels.CoordinadorFormViewModel
+@{
+    ViewData["Title"] = "Nueva asignación de coordinador";
+}
+
+<div class="d-flex align-items-center mb-3">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary me-2">
+        <i class="ti ti-arrow-left"></i>
+    </a>
+    <div>
+        <h4 class="mb-0" style="font-weight:600;">Nueva asignación</h4>
+        <small class="text-muted">Asigna un usuario coordinador a una carrera</small>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="UsuarioId" class="form-label fw-semibold small"></label>
+                        <select asp-for="UsuarioId" asp-items="Model.Usuarios"
+                                class="form-select">
+                            <option value="">-- Selecciona un usuario --</option>
+                        </select>
+                        <span asp-validation-for="UsuarioId" class="text-danger small"></span>
+                        <div class="form-text small">
+                            Solo aparecen usuarios con rol COORDINADOR y activos.
+                            Si no aparece el usuario que buscas, primero créalo desde el módulo <em>Usuarios</em>
+                            asignándole el rol COORDINADOR.
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="CarreraId" class="form-label fw-semibold small"></label>
+                        <select asp-for="CarreraId" asp-items="Model.Carreras"
+                                class="form-select">
+                            <option value="">-- Selecciona una carrera --</option>
+                        </select>
+                        <span asp-validation-for="CarreraId" class="text-danger small"></span>
+                        <div class="form-text small">
+                            Un usuario puede coordinar varias carreras si es necesario.
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary" style="background:#7c3aed;border-color:#7c3aed;">
+                            <i class="ti ti-check me-1"></i> Crear asignación
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="alert alert-info small mt-3">
+            <i class="ti ti-info-circle me-1"></i>
+            Al crear la asignación, todos los coordinadores serán forzados a re-iniciar sesión
+            para refrescar sus permisos de carrera.
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,303 @@
+@model SistemaEscolarWeb.ViewModels.UsuariosListadoViewModel
+@{
+    ViewData["Title"] = "Usuarios";
+}
+
+<style>
+    .stat-card {
+        background:#fff; border:1px solid #e5e7eb; border-radius:10px;
+        padding:18px 20px; display:flex; align-items:center; gap:14px;
+    }
+    .stat-icon {
+        width:44px; height:44px; border-radius:10px;
+        display:flex; align-items:center; justify-content:center; font-size:22px;
+    }
+    .stat-value { font-size:22px; font-weight:700; color:#111827; line-height:1; }
+    .stat-label { font-size:12px; color:#6b7280; margin-top:4px; }
+
+    .filter-card {
+        background:#fff; border:1px solid #e5e7eb; border-radius:10px;
+        padding:14px 16px; margin-bottom:18px;
+    }
+
+    .usu-table {
+        background:#fff; border:1px solid #e5e7eb; border-radius:10px; overflow:hidden;
+    }
+    .usu-table table { margin:0; }
+    .usu-table thead th {
+        background:#f9fafb; font-size:11px; text-transform:uppercase;
+        letter-spacing:0.05em; color:#6b7280; font-weight:600;
+        border-bottom:1px solid #e5e7eb; padding:12px 16px;
+    }
+    .usu-table tbody td {
+        padding:12px 16px; vertical-align:middle;
+        border-top:1px solid #f3f4f6; font-size:13px;
+    }
+    .avatar-usu {
+        width:36px; height:36px; border-radius:50%;
+        background:#7c3aed; color:#fff;
+        display:inline-flex; align-items:center; justify-content:center;
+        font-size:12px; font-weight:700;
+    }
+
+    .badge-rol {
+        font-size:10.5px; font-weight:600; padding:3px 8px; border-radius:12px;
+    }
+    .badge-rol.admin       { background:#fef2f2; color:#991b1b; }
+    .badge-rol.docente     { background:#dbeafe; color:#1e40af; }
+    .badge-rol.alumno      { background:#dcfce7; color:#166534; }
+    .badge-rol.cajero      { background:#fef3c7; color:#92400e; }
+    .badge-rol.coordinador { background:#ede9fe; color:#6d28d9; }
+
+    .estado-pill {
+        display:inline-flex; align-items:center; gap:4px;
+        font-size:11px; font-weight:600; padding:3px 8px; border-radius:12px;
+    }
+    .estado-pill.activo    { background:#dcfce7; color:#166534; }
+    .estado-pill.inactivo  { background:#f3f4f6; color:#6b7280; }
+    .estado-pill.bloqueado { background:#fee2e2; color:#991b1b; }
+
+    .fila-inactiva { opacity:0.55; }
+
+    .btn-icon {
+        border:1px solid #e5e7eb; background:#fff;
+        width:32px; height:32px; border-radius:7px;
+        display:inline-flex; align-items:center; justify-content:center;
+        color:#6b7280; font-size:16px; transition:all 0.15s;
+    }
+    .btn-icon:hover        { background:#f3f4f6; color:#7c3aed; }
+    .btn-icon.danger:hover { background:#fef2f2; color:#dc2626; border-color:#fca5a5; }
+    .btn-icon.success:hover{ background:#f0fdf4; color:#059669; border-color:#86efac; }
+    .btn-icon.warning:hover{ background:#fef3c7; color:#d97706; border-color:#fcd34d; }
+</style>
+
+@if (TempData["Ok"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show small">
+        <i class="ti ti-check me-1"></i> @TempData["Ok"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show small">
+        <i class="ti ti-alert-triangle me-1"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h4 class="mb-0" style="font-weight:600;">Usuarios</h4>
+        <small class="text-muted">Administración de cuentas de acceso al sistema</small>
+    </div>
+    <a asp-action="Create" class="btn btn-primary" style="background:#7c3aed;border-color:#7c3aed;">
+        <i class="ti ti-user-plus me-1"></i> Nuevo usuario
+    </a>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#ede9fe;color:#7c3aed;">
+                <i class="ti ti-users"></i>
+            </div>
+            <div>
+                <div class="stat-value">@Model.TotalUsuarios</div>
+                <div class="stat-label">Total registrados</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#dcfce7;color:#059669;">
+                <i class="ti ti-user-check"></i>
+            </div>
+            <div>
+                <div class="stat-value">@Model.TotalActivos</div>
+                <div class="stat-label">Cuentas activas</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#f3f4f6;color:#6b7280;">
+                <i class="ti ti-user-off"></i>
+            </div>
+            <div>
+                <div class="stat-value">@Model.TotalInactivos</div>
+                <div class="stat-label">Cuentas inactivas</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#fee2e2;color:#dc2626;">
+                <i class="ti ti-lock"></i>
+            </div>
+            <div>
+                <div class="stat-value">@Model.TotalBloqueados</div>
+                <div class="stat-label">Bloqueadas ahora</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="filter-card">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small text-muted mb-1">Buscar</label>
+            <input type="text" name="buscar" value="@Model.Buscar"
+                   class="form-control form-control-sm" placeholder="Usuario o correo..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted mb-1">Rol</label>
+            <select name="rolId" class="form-select form-select-sm">
+                <option value="">Todos</option>
+                @foreach (var r in Model.Roles)
+                {
+                    <option value="@r.Value" selected="@r.Selected">@r.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted mb-1">Estado</label>
+            <select name="estado" class="form-select form-select-sm">
+                <option value="todos"       selected="@(Model.Estado == "todos")">Todos</option>
+                <option value="activos"     selected="@(Model.Estado == "activos")">Activos</option>
+                <option value="inactivos"   selected="@(Model.Estado == "inactivos")">Inactivos</option>
+                <option value="bloqueados"  selected="@(Model.Estado == "bloqueados")">Bloqueados</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">
+                <i class="ti ti-filter me-1"></i> Filtrar
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="usu-table">
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th>Último acceso</th>
+                    <th style="width:110px;text-align:center;">Estado</th>
+                    <th style="width:180px;text-align:right;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (!Model.Usuarios.Any())
+            {
+                <tr><td colspan="5" class="text-center text-muted py-4">Sin resultados</td></tr>
+            }
+            @foreach (var u in Model.Usuarios)
+            {
+                var iniciales = u.Usuario.Length >= 2 ? u.Usuario.Substring(0, 2).ToUpper() : u.Usuario.ToUpper();
+                var claseFila = u.Activo && !u.EstaBloqueado ? "" : "fila-inactiva";
+                var rolClase = (u.RolNombre ?? "").ToLower();
+
+                <tr class="@claseFila">
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="avatar-usu">@iniciales</div>
+                            <div>
+                                <div><strong>@u.Usuario</strong>
+                                    @if (u.EsProtegido)
+                                    {
+                                        <i class="ti ti-shield-lock text-warning ms-1" title="Usuario protegido"></i>
+                                    }
+                                </div>
+                                @if (!string.IsNullOrEmpty(u.Correo))
+                                {
+                                    <div class="small text-muted">@u.Correo</div>
+                                }
+                                @if (!string.IsNullOrEmpty(u.NombreReal))
+                                {
+                                    <div class="small text-info"><i class="ti ti-user-check"></i> @u.NombreReal</div>
+                                }
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(u.RolNombre))
+                        {
+                            <span class="badge-rol @rolClase">@u.RolNombre</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted small">Sin rol</span>
+                        }
+                    </td>
+                    <td class="small text-muted">
+                        @if (u.FechaUltimoAcceso.HasValue)
+                        {
+                            @u.FechaUltimoAcceso.Value.ToString("dd/MM/yyyy HH:mm")
+                        }
+                        else
+                        {
+                            <span>Nunca</span>
+                        }
+                        @if (u.DebeCambiarPassword)
+                        {
+                            <div><small class="text-warning"><i class="ti ti-key"></i> Debe cambiar contraseña</small></div>
+                        }
+                    </td>
+                    <td class="text-center">
+                        @if (u.EstaBloqueado)
+                        {
+                            <span class="estado-pill bloqueado" title="Hasta @u.BloqueadoHasta?.ToString("HH:mm")">
+                                <i class="ti ti-lock" style="font-size:12px;"></i> Bloqueado
+                            </span>
+                        }
+                        else if (u.Activo)
+                        {
+                            <span class="estado-pill activo">Activo</span>
+                        }
+                        else
+                        {
+                            <span class="estado-pill inactivo">Inactivo</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a asp-action="Bitacora" asp-route-id="@u.Id" class="btn-icon" title="Ver bitácora">
+                            <i class="ti ti-history"></i>
+                        </a>
+                        <a asp-action="ResetPassword" asp-route-id="@u.Id" class="btn-icon warning" title="Resetear contraseña">
+                            <i class="ti ti-key"></i>
+                        </a>
+                        @if (u.EstaBloqueado)
+                        {
+                            <form asp-action="Desbloquear" method="post" class="d-inline"
+                                  onsubmit="return confirm('¿Desbloquear la cuenta de @u.Usuario?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@u.Id" />
+                                <button type="submit" class="btn-icon success" title="Desbloquear">
+                                    <i class="ti ti-lock-open"></i>
+                                </button>
+                            </form>
+                        }
+                        <a asp-action="Edit" asp-route-id="@u.Id" class="btn-icon" title="Editar">
+                            <i class="ti ti-pencil"></i>
+                        </a>
+                        @if (!u.EsProtegido)
+                        {
+                            <form asp-action="ToggleActivo" method="post" class="d-inline"
+                                  onsubmit="return confirm('@(u.Activo ? "¿Desactivar" : "¿Activar") la cuenta de @u.Usuario?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@u.Id" />
+                                <button type="submit" class="btn-icon @(u.Activo ? "danger" : "success")" title="@(u.Activo ? "Desactivar" : "Activar")">
+                                    <i class="ti @(u.Activo ? "ti-user-off" : "ti-user-check")"></i>
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

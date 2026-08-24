@@ -1,0 +1,50 @@
+@model int
+@{
+    // Model = número del paso actual (1, 2, 3 o 4)
+    var paso = Model;
+    var pasos = new[]
+    {
+        (Num: 1, Nombre: "Datos", Icono: "ti-user"),
+        (Num: 2, Nombre: "Rol",   Icono: "ti-shield"),
+        (Num: 3, Nombre: "Vincular", Icono: "ti-link"),
+        (Num: 4, Nombre: "Confirmar", Icono: "ti-check")
+    };
+}
+
+<style>
+    .wizard-progress {
+        display:flex; align-items:center; justify-content:center;
+        gap:8px; margin-bottom:24px; flex-wrap:wrap;
+    }
+    .wizard-step {
+        display:flex; align-items:center; gap:8px;
+        padding:8px 14px; border-radius:20px;
+        background:#f3f4f6; color:#9ca3af;
+        font-size:12.5px; font-weight:600;
+        transition:all 0.2s;
+    }
+    .wizard-step.completado { background:#dcfce7; color:#059669; }
+    .wizard-step.actual     { background:#7c3aed; color:#fff; box-shadow:0 4px 12px rgba(124,58,237,0.3); }
+    .wizard-step i { font-size:16px; }
+    .wizard-line {
+        width:24px; height:2px; background:#e5e7eb;
+    }
+    .wizard-line.completado { background:#059669; }
+</style>
+
+<div class="wizard-progress">
+    @for (int i = 0; i < pasos.Length; i++)
+    {
+        var p = pasos[i];
+        var clase = paso > p.Num ? "completado" : (paso == p.Num ? "actual" : "");
+        <div class="wizard-step @clase">
+            <i class="ti @p.Icono"></i>
+            <span>@p.Num. @p.Nombre</span>
+        </div>
+        if (i < pasos.Length - 1)
+        {
+            var lineClase = paso > p.Num ? "completado" : "";
+            <div class="wizard-line @lineClase"></div>
+        }
+    }
+</div>

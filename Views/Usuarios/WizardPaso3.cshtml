@@ -1,0 +1,254 @@
+@model SistemaEscolarWeb.ViewModels.WizardPaso3ViewModel
+@{
+    ViewData["Title"] = "Nuevo usuario · Vincular";
+}
+
+@await Html.PartialAsync("_WizardProgreso", 3)
+
+<style>
+    .persona-card {
+        background:#fff; border:2px solid #e5e7eb; border-radius:12px;
+        padding:14px; cursor:pointer; transition:all 0.15s;
+        display:flex; align-items:center; gap:12px;
+        position:relative;
+    }
+    .persona-card:hover  { border-color:#c4b5fd; box-shadow:0 4px 12px rgba(0,0,0,0.05); }
+    .persona-card.sel    { border-color:#7c3aed; background:linear-gradient(180deg,#faf5ff 0%,#fff 60%); }
+    .persona-card.sel::after {
+        content:'✓'; position:absolute; top:6px; right:6px;
+        width:22px; height:22px; border-radius:50%;
+        background:#7c3aed; color:#fff;
+        display:flex; align-items:center; justify-content:center;
+        font-weight:700; font-size:12px;
+    }
+    .persona-card.disabled  { opacity:0.5; cursor:not-allowed; }
+
+    .persona-avatar {
+        width:44px; height:44px; border-radius:50%; flex-shrink:0;
+        background:#7c3aed; color:#fff;
+        display:flex; align-items:center; justify-content:center;
+        font-weight:700; font-size:14px;
+    }
+    .persona-nombre { font-weight:600; font-size:13px; color:#111827; line-height:1.2; }
+    .persona-meta   { font-size:11.5px; color:#6b7280; margin-top:3px; }
+    .persona-badge  {
+        display:inline-block; font-size:10px; font-weight:600;
+        padding:2px 6px; border-radius:8px;
+        background:#fef3c7; color:#92400e; margin-top:4px;
+    }
+
+    .carrera-card { position:relative; }
+    .carrera-clave {
+        display:inline-block; background:#ede9fe; color:#6d28d9;
+        font-size:11px; font-weight:700; padding:3px 8px;
+        border-radius:6px; margin-bottom:6px;
+    }
+</style>
+
+<div class="text-center mb-3">
+    <h5 class="mb-1 fw-semibold">Paso 3 · Vincular a un registro</h5>
+    <p class="small text-muted">
+        <strong>@Model.UsuarioResumen</strong> · Rol: <strong>@Model.RolResumen</strong>
+    </p>
+</div>
+
+<form asp-action="WizardPaso3" method="post" id="formVincular">
+    @Html.AntiForgeryToken()
+
+    <!-- Filtros -->
+    <div class="row g-2 mb-3 align-items-end">
+        <div class="col-md-6">
+            <input type="text" name="buscar" value="@Model.Buscar"
+                   class="form-control form-control-sm"
+                   placeholder="🔍 Buscar por nombre, matrícula, número..." />
+        </div>
+        @if (Model.TipoVinculacion != "carrera")
+        {
+            <div class="col-md-3">
+                <div class="form-check">
+                    <input type="checkbox" name="soloSinVincular" value="true"
+                           class="form-check-input" id="chkSin"
+                           checked="@Model.SoloSinVincular" />
+                    <label for="chkSin" class="form-check-label small">Solo sin vincular</label>
+                </div>
+            </div>
+        }
+        <div class="col-md-3">
+            <button type="button" class="btn btn-sm btn-outline-primary w-100" onclick="filtrar()">
+                <i class="ti ti-filter me-1"></i> Aplicar filtros
+            </button>
+        </div>
+    </div>
+
+    <!-- ============ ALUMNOS ============ -->
+    @if (Model.TipoVinculacion == "alumno")
+    {
+        <input type="hidden" name="alumnoId" id="alumnoIdSel" value="@Model.AlumnoSeleccionadoId" />
+
+        @if (!Model.Alumnos.Any())
+        {
+            <div class="alert alert-warning small">
+                <i class="ti ti-info-circle me-1"></i>
+                No hay alumnos disponibles con esos filtros. Quita el filtro "Solo sin vincular" para ver todos.
+            </div>
+        }
+        else
+        {
+            <div class="row g-2">
+                @foreach (var a in Model.Alumnos)
+                {
+                    var sel = Model.AlumnoSeleccionadoId == a.Id ? "sel" : "";
+                    var dis = a.YaVinculado && sel == "" ? "disabled" : "";
+                    <div class="col-md-6 col-lg-4">
+                        <div class="persona-card @sel @dis"
+                             data-id="@a.Id"
+                             onclick="seleccionarAlumno(@a.Id, @(a.YaVinculado.ToString().ToLower()))">
+                            <div class="persona-avatar">@a.Iniciales</div>
+                            <div class="flex-grow-1 overflow-hidden">
+                                <div class="persona-nombre">@a.NombreCompleto</div>
+                                <div class="persona-meta">
+                                    <i class="ti ti-id"></i> @a.Matricula ·
+                                    <span class="text-truncate">@a.CarreraNombre</span>
+                                </div>
+                                @if (a.YaVinculado)
+                                {
+                                    <span class="persona-badge">
+                                        <i class="ti ti-link" style="font-size:9px;"></i>
+                                        Ya vinculado a @a.UsuarioVinculado
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    }
+    <!-- ============ MAESTROS ============ -->
+    else if (Model.TipoVinculacion == "maestro")
+    {
+        <input type="hidden" name="maestroId" id="maestroIdSel" value="@Model.MaestroSeleccionadoId" />
+
+        @if (!Model.Maestros.Any())
+        {
+            <div class="alert alert-warning small">
+                <i class="ti ti-info-circle me-1"></i>
+                No hay maestros disponibles con esos filtros.
+            </div>
+        }
+        else
+        {
+            <div class="row g-2">
+                @foreach (var m in Model.Maestros)
+                {
+                    var sel = Model.MaestroSeleccionadoId == m.Id ? "sel" : "";
+                    var dis = m.YaVinculado && sel == "" ? "disabled" : "";
+                    <div class="col-md-6 col-lg-4">
+                        <div class="persona-card @sel @dis"
+                             data-id="@m.Id"
+                             onclick="seleccionarMaestro(@m.Id, @(m.YaVinculado.ToString().ToLower()))">
+                            <div class="persona-avatar" style="background:#2563eb;">@m.Iniciales</div>
+                            <div class="flex-grow-1 overflow-hidden">
+                                <div class="persona-nombre">@m.NombreCompleto</div>
+                                <div class="persona-meta">
+                                    <i class="ti ti-id-badge"></i> Emp. @m.NumeroEmpleado
+                                    @if (!string.IsNullOrEmpty(m.Correo))
+                                    {
+                                        <span> · @m.Correo</span>
+                                    }
+                                </div>
+                                @if (m.YaVinculado)
+                                {
+                                    <span class="persona-badge">
+                                        <i class="ti ti-link" style="font-size:9px;"></i>
+                                        Ya vinculado a @m.UsuarioVinculado
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    }
+    <!-- ============ CARRERAS (multi-selección) ============ -->
+    else if (Model.TipoVinculacion == "carrera")
+    {
+        <div class="alert alert-info small mb-3">
+            <i class="ti ti-info-circle me-1"></i>
+            Puedes asignar <strong>una o varias carreras</strong> a este coordinador.
+        </div>
+
+        <div class="row g-2">
+            @foreach (var c in Model.Carreras)
+            {
+                var sel = Model.CarrerasSeleccionadasIds.Contains(c.Id) ? "sel" : "";
+                <div class="col-md-6 col-lg-4">
+                    <div class="persona-card carrera-card @sel"
+                         data-id="@c.Id"
+                         onclick="toggleCarrera(@c.Id)">
+                        <div class="persona-avatar" style="background:#7c3aed;">
+                            <i class="ti ti-school"></i>
+                        </div>
+                        <div class="flex-grow-1 overflow-hidden">
+                            <span class="carrera-clave">@c.Clave</span>
+                            <div class="persona-nombre">@c.Nombre</div>
+                            <div class="persona-meta">
+                                <i class="ti ti-users"></i> @c.TotalAlumnos alumnos ·
+                                <i class="ti ti-user-star"></i> @c.TotalCoordinadoresActuales coord.
+                            </div>
+                            <input type="checkbox" name="carrerasIds" value="@c.Id"
+                                   class="d-none carrera-check"
+                                   checked="@Model.CarrerasSeleccionadasIds.Contains(c.Id)" />
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <hr class="my-4" />
+
+    <div class="d-flex justify-content-between align-items-center">
+        <a asp-action="WizardPaso2" class="btn btn-outline-secondary">
+            <i class="ti ti-arrow-left me-1"></i> Anterior
+        </a>
+        <button type="submit" class="btn btn-primary" id="btnNext" style="background:#7c3aed;border-color:#7c3aed;">
+            Siguiente <i class="ti ti-arrow-right ms-1"></i>
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        function filtrar() {
+            const url = new URL(window.location.href);
+            const buscar = document.querySelector('input[name="buscar"]')?.value ?? '';
+            const sin    = document.querySelector('input[name="soloSinVincular"]')?.checked;
+            url.searchParams.set('buscar', buscar);
+            url.searchParams.set('soloSinVincular', sin ? 'true' : 'false');
+            window.location.href = url.toString();
+        }
+
+        function seleccionarAlumno(id, yaVinc) {
+            if (yaVinc && document.getElementById('alumnoIdSel').value != id) return;
+            document.querySelectorAll('.persona-card').forEach(c => c.classList.remove('sel'));
+            document.querySelector(`.persona-card[data-id="${id}"]`).classList.add('sel');
+            document.getElementById('alumnoIdSel').value = id;
+        }
+
+        function seleccionarMaestro(id, yaVinc) {
+            if (yaVinc && document.getElementById('maestroIdSel').value != id) return;
+            document.querySelectorAll('.persona-card').forEach(c => c.classList.remove('sel'));
+            document.querySelector(`.persona-card[data-id="${id}"]`).classList.add('sel');
+            document.getElementById('maestroIdSel').value = id;
+        }
+
+        function toggleCarrera(id) {
+            const card = document.querySelector(`.carrera-card[data-id="${id}"]`);
+            const chk  = card.querySelector('.carrera-check');
+            chk.checked = !chk.checked;
+            card.classList.toggle('sel', chk.checked);
+        }
+    </script>
+}

@@ -1,0 +1,130 @@
+@model SistemaEscolarWeb.ViewModels.WizardEstado
+@{
+    ViewData["Title"] = "Nuevo usuario · Confirmar";
+    var nombreVinculado = ViewBag.NombreVinculado as string;
+    var requiereVincular = Model.RolId is 2 or 3 or 5; // DOCENTE, ALUMNO, COORDINADOR
+    var pasoAnterior = requiereVincular ? "WizardPaso3" : "WizardPaso2";
+}
+
+@await Html.PartialAsync("_WizardProgreso", 4)
+
+<style>
+    .resumen-card {
+        background:#fff; border:1px solid #e5e7eb; border-radius:12px;
+        padding:24px; margin-bottom:16px;
+    }
+    .resumen-row {
+        display:flex; padding:10px 0;
+        border-bottom:1px solid #f3f4f6;
+    }
+    .resumen-row:last-child { border-bottom:none; }
+    .resumen-label {
+        width:180px; font-size:12px;
+        color:#6b7280; text-transform:uppercase;
+        letter-spacing:0.05em; font-weight:600;
+        display:flex; align-items:center;
+    }
+    .resumen-value { flex:1; font-size:14px; color:#111827; font-weight:500; }
+    .resumen-badge {
+        display:inline-block; font-size:11px; font-weight:600;
+        padding:3px 10px; border-radius:12px;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-8">
+        <div class="text-center mb-3">
+            <h5 class="mb-1 fw-semibold">Paso 4 · Confirmar y crear</h5>
+            <p class="small text-muted">Revisa los datos antes de crear el usuario.</p>
+        </div>
+
+        <div class="resumen-card">
+            <div class="resumen-row">
+                <div class="resumen-label"><i class="ti ti-user me-2"></i>Usuario</div>
+                <div class="resumen-value"><strong>@Model.Usuario</strong></div>
+            </div>
+            <div class="resumen-row">
+                <div class="resumen-label"><i class="ti ti-mail me-2"></i>Correo</div>
+                <div class="resumen-value">@Model.Correo</div>
+            </div>
+            <div class="resumen-row">
+                <div class="resumen-label"><i class="ti ti-shield me-2"></i>Rol</div>
+                <div class="resumen-value">
+                    <span class="resumen-badge" style="background:#ede9fe;color:#6d28d9;">
+                        @Model.RolNombre
+                    </span>
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(nombreVinculado))
+            {
+                <div class="resumen-row">
+                    <div class="resumen-label"><i class="ti ti-link me-2"></i>Vinculado a</div>
+                    <div class="resumen-value">@nombreVinculado</div>
+                </div>
+            }
+            else if (requiereVincular)
+            {
+                <div class="resumen-row">
+                    <div class="resumen-label"><i class="ti ti-link me-2"></i>Vinculación</div>
+                    <div class="resumen-value text-warning">
+                        <i class="ti ti-alert-triangle"></i>
+                        Sin vincular (podrás hacerlo después)
+                    </div>
+                </div>
+            }
+            <div class="resumen-row">
+                <div class="resumen-label"><i class="ti ti-toggle-right me-2"></i>Estado</div>
+                <div class="resumen-value">
+                    @if (Model.Activo)
+                    {
+                        <span class="resumen-badge" style="background:#dcfce7;color:#166534;">Activo</span>
+                    }
+                    else
+                    {
+                        <span class="resumen-badge" style="background:#f3f4f6;color:#6b7280;">Inactivo</span>
+                    }
+                </div>
+            </div>
+            <div class="resumen-row">
+                <div class="resumen-label"><i class="ti ti-key me-2"></i>Contraseña</div>
+                <div class="resumen-value">
+                    @switch (Model.OpcionPassword)
+                    {
+                        case "generada":
+                            <span>Se generará automáticamente (14 chars)</span>
+                            break;
+                        case "manual":
+                            <span>Manual · @(Model.PasswordManual?.Length ?? 0) caracteres</span>
+                            break;
+                        default:
+                            <code>Cambiar123$</code>
+                            <span class="text-muted small ms-2">(temporal, debe cambiarla al entrar)</span>
+                            break;
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-info small">
+            <i class="ti ti-info-circle me-1"></i>
+            Al crear el usuario:
+            <ul class="mb-0 mt-1">
+                <li>Se aplicarán las vinculaciones seleccionadas (alumno/maestro/carrera).</li>
+                <li>Se te mostrará la contraseña temporal <strong>una sola vez</strong>.</li>
+                <li>El usuario podrá acceder inmediatamente si está activo.</li>
+            </ul>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <a asp-action="@pasoAnterior" class="btn btn-outline-secondary">
+                <i class="ti ti-arrow-left me-1"></i> Anterior
+            </a>
+            <form asp-action="WizardFinalizar" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-success btn-lg">
+                    <i class="ti ti-check me-1"></i> Crear usuario
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

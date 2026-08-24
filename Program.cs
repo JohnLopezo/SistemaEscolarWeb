@@ -99,6 +99,9 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPermisosService, PermisosService>();
 builder.Services.AddScoped<IUserScopeService, UserScopeService>();
 builder.Services.AddScoped<AutorizacionDinamicaFilter>();
+builder.Services.AddScoped<ISesionesService, SesionesService>();
+// [MÓDULO 4] Gestión de usuarios
+builder.Services.AddScoped<IUsuariosService, UsuariosService>();
 
 var app = builder.Build();
 

@@ -1,0 +1,292 @@
+@model SistemaEscolarWeb.ViewModels.CoordinadoresListadoViewModel
+@{
+    ViewData["Title"] = "Coordinadores";
+}
+
+<style>
+    .stat-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 18px 20px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+    .stat-icon {
+        width: 44px; height: 44px;
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 22px;
+    }
+    .stat-value { font-size: 22px; font-weight: 700; color: #111827; line-height: 1; }
+    .stat-label { font-size: 12px; color: #6b7280; margin-top: 4px; }
+
+    .filter-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-bottom: 18px;
+    }
+
+    .coord-table {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .coord-table table { margin: 0; }
+    .coord-table thead th {
+        background: #f9fafb;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #6b7280;
+        font-weight: 600;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 12px 16px;
+    }
+    .coord-table tbody td {
+        padding: 12px 16px;
+        vertical-align: middle;
+        border-top: 1px solid #f3f4f6;
+        font-size: 13px;
+    }
+
+    .avatar-coord {
+        width: 36px; height: 36px;
+        border-radius: 50%;
+        background: #7c3aed;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    .badge-clave {
+        background: #ede9fe;
+        color: #6d28d9;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 6px;
+        letter-spacing: 0.02em;
+    }
+    .stat-mini {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+        color: #6b7280;
+        margin-right: 12px;
+    }
+    .stat-mini i { color: #7c3aed; }
+
+    .estado-activo { color: #059669; font-weight: 600; font-size: 12px; }
+    .estado-inactivo { color: #dc2626; font-weight: 600; font-size: 12px; }
+    .fila-inactiva { opacity: 0.55; }
+
+    .btn-icon {
+        border: 1px solid #e5e7eb;
+        background: #fff;
+        width: 32px; height: 32px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #6b7280;
+        font-size: 16px;
+        transition: all 0.15s;
+    }
+    .btn-icon.danger:hover { background: #fef2f2; color: #dc2626; border-color: #fca5a5; }
+    .btn-icon.success:hover { background: #f0fdf4; color: #059669; border-color: #86efac; }
+</style>
+
+@if (TempData["Ok"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show small">
+        <i class="ti ti-check me-1"></i> @TempData["Ok"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show small">
+        <i class="ti ti-alert-triangle me-1"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h4 class="mb-0" style="font-weight:600;">Coordinadores</h4>
+        <small class="text-muted">Asignación de usuarios coordinadores a las carreras que gestionan</small>
+    </div>
+    <a asp-action="Create" class="btn btn-primary" style="background:#7c3aed;border-color:#7c3aed;">
+        <i class="ti ti-plus me-1"></i> Nueva asignación
+    </a>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#ede9fe;color:#7c3aed;">
+                <i class="ti ti-user-star"></i>
+            </div>
+            <div>
+                <div class="stat-value">@Model.TotalCoordinadores</div>
+                <div class="stat-label">Coordinadores activos</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#dbeafe;color:#2563eb;">
+                <i class="ti ti-link"></i>
+            </div>
+            <div>
+                <div class="stat-value">@Model.TotalActivas<span style="font-size:14px;color:#9ca3af;font-weight:500;">/@Model.TotalAsignaciones</span></div>
+                <div class="stat-label">Asignaciones activas</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#dcfce7;color:#059669;">
+                <i class="ti ti-circle-check"></i>
+            </div>
+            <div>
+                <div class="stat-value">@(Model.TotalAsignaciones - Model.CarrerasSinCoordinador)</div>
+                <div class="stat-label">Carreras cubiertas</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#fef3c7;color:#d97706;">
+                <i class="ti ti-alert-triangle"></i>
+            </div>
+            <div>
+                <div class="stat-value">@Model.CarrerasSinCoordinador</div>
+                <div class="stat-label">Carreras sin coordinador</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="filter-card">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small text-muted mb-1">Buscar por usuario o correo</label>
+            <input type="text" name="buscarUsuario" value="@Model.BuscarUsuario"
+                   class="form-control form-control-sm"
+                   placeholder="Ej. coord.sistemas" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small text-muted mb-1">Carrera</label>
+            <select name="filtroCarreraId" class="form-select form-select-sm">
+                <option value="">Todas</option>
+                @foreach (var c in Model.Carreras)
+                {
+                    <option value="@c.Value" selected="@c.Selected">@c.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <div class="form-check mt-3">
+                <input type="checkbox" name="incluirInactivas" value="true"
+                       class="form-check-input" id="chkInactivas"
+                       checked="@Model.IncluirInactivas" />
+                <label for="chkInactivas" class="form-check-label small">Incluir inactivas</label>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">
+                <i class="ti ti-filter me-1"></i> Filtrar
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="coord-table">
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Coordinador</th>
+                    <th>Carrera asignada</th>
+                    <th>Panorama de la carrera</th>
+                    <th style="width:110px;">Asignado</th>
+                    <th style="width:80px;text-align:center;">Estado</th>
+                    <th style="width:70px;text-align:right;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Asignaciones.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">Sin resultados</td></tr>
+                }
+                @foreach (var a in Model.Asignaciones)
+                {
+                    var iniciales = a.UsuarioNombre.Length >= 2
+                        ? a.UsuarioNombre.Substring(0, 2).ToUpper()
+                        : a.UsuarioNombre.ToUpper();
+
+                    <tr class="@(a.Activo ? "" : "fila-inactiva")">
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-coord">@iniciales</div>
+                                <div>
+                                    <div><strong>@a.UsuarioNombre</strong></div>
+                                    @if (!string.IsNullOrEmpty(a.UsuarioCorreo))
+                                    {
+                                        <div class="small text-muted">@a.UsuarioCorreo</div>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge-clave me-1">@a.CarreraClave</span>
+                            @a.CarreraNombre
+                        </td>
+                        <td>
+                            <span class="stat-mini" title="Alumnos"><i class="ti ti-users"></i> @a.TotalAlumnos</span>
+                            <span class="stat-mini" title="Materias"><i class="ti ti-book"></i> @a.TotalMaterias</span>
+                            <span class="stat-mini" title="Grupos"><i class="ti ti-layout-grid"></i> @a.TotalGrupos</span>
+                        </td>
+                        <td class="small text-muted">@a.FechaAsignacion.ToString("dd/MM/yyyy")</td>
+                        <td class="text-center">
+                            @if (a.Activo)
+                            {
+                                <span class="estado-activo"><i class="ti ti-circle-filled" style="font-size:9px;"></i> Activa</span>
+                            }
+                            else
+                            {
+                                <span class="estado-inactivo"><i class="ti ti-circle-filled" style="font-size:9px;"></i> Inactiva</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <form asp-action="ToggleActivo" method="post" class="d-inline"
+                                  onsubmit="return confirm('@(a.Activo ? "¿Quitar" : "¿Reactivar") esta asignación?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@a.Id" />
+                                <button type="submit"
+                                        class="btn-icon @(a.Activo ? "danger" : "success")"
+                                        title="@(a.Activo ? "Quitar asignación" : "Reactivar")">
+                                    <i class="ti @(a.Activo ? "ti-x" : "ti-check")"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="mt-3 small text-muted">
+    <i class="ti ti-info-circle"></i>
+    Los coordinadores solo ven datos de las carreras que tienen asignadas. Las asignaciones inactivas no se eliminan, quedan en el histórico.
+</div>

@@ -1,0 +1,138 @@
+@model SistemaEscolarWeb.ViewModels.RolesListadoViewModel
+@{
+    ViewData["Title"] = "Roles y Permisos";
+}
+
+<style>
+    .rol-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 20px;
+        transition: all 0.18s;
+        cursor: pointer;
+        display: block;
+        text-decoration: none;
+        color: inherit;
+        height: 100%;
+    }
+    .rol-card:hover {
+        border-color: #7c3aed;
+        box-shadow: 0 6px 20px rgba(124,58,237,0.12);
+        transform: translateY(-2px);
+        text-decoration: none;
+        color: inherit;
+    }
+    .rol-card.protegido { border-left: 4px solid #7c3aed; }
+
+    .rol-avatar {
+        width: 48px; height: 48px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 14px;
+    }
+    .rol-nombre {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 2px;
+        color: #111827;
+    }
+    .rol-desc {
+        font-size: 12px;
+        color: #6b7280;
+        min-height: 34px;
+        margin-bottom: 14px;
+    }
+    .rol-stats {
+        display: flex;
+        gap: 20px;
+        border-top: 1px solid #f3f4f6;
+        padding-top: 12px;
+    }
+    .rol-stat { flex: 1; }
+    .rol-stat-value {
+        font-size: 20px;
+        font-weight: 700;
+        color: #7c3aed;
+        line-height: 1;
+    }
+    .rol-stat-label {
+        font-size: 10.5px;
+        color: #9ca3af;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-top: 4px;
+    }
+    .badge-lock {
+        background: #ede9fe;
+        color: #6d28d9;
+        font-size: 10px;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 12px;
+        margin-left: 6px;
+    }
+</style>
+
+@if (TempData["Ok"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show small">
+        <i class="ti ti-check me-1"></i> @TempData["Ok"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show small">
+        <i class="ti ti-alert-triangle me-1"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="mb-3">
+    <h4 class="mb-0" style="font-weight:600;">Roles y Permisos</h4>
+    <small class="text-muted">Selecciona un rol para configurar qué módulos puede ver, crear, editar o eliminar</small>
+</div>
+
+<div class="row g-3">
+    @foreach (var r in Model.Roles)
+    {
+        var iniciales = r.Nombre.Length >= 2 ? r.Nombre.Substring(0, 2).ToUpper() : r.Nombre.ToUpper();
+
+        <div class="col-md-6 col-lg-4">
+            <a asp-action="Editar" asp-route-id="@r.Id"
+               class="rol-card @(r.EsProtegido ? "protegido" : "")">
+                <div class="rol-avatar">@iniciales</div>
+                <div class="rol-nombre">
+                    @r.Nombre
+                    @if (r.EsProtegido)
+                    {
+                        <span class="badge-lock"><i class="ti ti-lock" style="font-size:9px;"></i> Protegido</span>
+                    }
+                </div>
+                <div class="rol-desc">@(r.Descripcion ?? "Sin descripción")</div>
+                <div class="rol-stats">
+                    <div class="rol-stat">
+                        <div class="rol-stat-value">@r.TotalUsuarios</div>
+                        <div class="rol-stat-label">Usuarios activos</div>
+                    </div>
+                    <div class="rol-stat">
+                        <div class="rol-stat-value">@r.TotalModulosPermitidos<span style="font-size:12px;color:#9ca3af;font-weight:500;">/@r.TotalModulosActivos</span></div>
+                        <div class="rol-stat-label">Módulos visibles</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="alert alert-info small mt-4">
+    <i class="ti ti-info-circle me-1"></i>
+    Los permisos del rol <strong>ADMIN</strong> no se pueden modificar por seguridad. Siempre tiene acceso completo al sistema.
+</div>
