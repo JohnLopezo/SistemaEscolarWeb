@@ -673,20 +673,20 @@ public class UsuariosController : Controller
         var lista = await query.OrderBy(a => a.Apellidopaterno).Take(60).ToListAsync();
 
         // Traer los nombres de usuario ya vinculados en un solo query
-        var alumnoIds = lista.Select(a => a.Id).ToList();
+        var alumnoIds = lista.Select(a => (int?)a.Id).ToList();
         var vinculadosDic = await _db.Usuarioalumnos
             .Where(ua => alumnoIds.Contains(ua.Alumnoid))
             .Include(ua => ua.Usuario)
-            .ToDictionaryAsync(ua => ua.Alumnoid, ua => ua.Usuario.Usuario1);
+            .ToDictionaryAsync(ua => ua.Alumnoid ?? 0, ua => ua.Usuario.Usuario1);
 
         modelo.Alumnos = lista.Select(a => new AlumnoCard
         {
-            Id               = a.Id,
-            Matricula        = a.Matricula,
-            NombreCompleto   = $"{a.Nombre} {a.Apellidopaterno} {a.Apellidomaterno}".Replace("  ", " ").Trim(),
-            CarreraNombre    = a.Carrera?.Nombre ?? "",
-            Correo           = a.Correo,
-            YaVinculado      = vinculadosDic.ContainsKey(a.Id),
+            Id = a.Id,
+            Matricula = a.Matricula,
+            NombreCompleto = $"{a.Nombre} {a.Apellidopaterno} {a.Apellidomaterno}".Replace("  ", " ").Trim(),
+            CarreraNombre = a.Carrera?.Nombre ?? "",
+            Correo = a.Correo,
+            YaVinculado = vinculadosDic.ContainsKey(a.Id),
             UsuarioVinculado = vinculadosDic.GetValueOrDefault(a.Id)
         }).ToList();
     }
@@ -703,7 +703,7 @@ public class UsuariosController : Controller
         {
             var t = buscar.Trim().ToLower();
             query = query.Where(m =>
-                m.Numempleado.ToLower().Contains(t) ||
+                m.Numeroempleado.ToLower().Contains(t) ||
                 m.Nombre.ToLower().Contains(t) ||
                 m.Apellidopaterno.ToLower().Contains(t) ||
                 (m.Apellidomaterno != null && m.Apellidomaterno.ToLower().Contains(t)));
@@ -714,16 +714,16 @@ public class UsuariosController : Controller
 
         var lista = await query.OrderBy(m => m.Apellidopaterno).Take(60).ToListAsync();
 
-        var maestroIds = lista.Select(m => m.Id).ToList();
+        var maestroIds = lista.Select(m => (int?)m.Id).ToList();
         var vinculadosDic = await _db.Usuariomaestros
             .Where(um => maestroIds.Contains(um.Maestroid))
             .Include(um => um.Usuario)
-            .ToDictionaryAsync(um => um.Maestroid, um => um.Usuario.Usuario1);
+            .ToDictionaryAsync(um => um.Maestroid ?? 0, um => um.Usuario.Usuario1);
 
         modelo.Maestros = lista.Select(m => new MaestroCard
         {
             Id               = m.Id,
-            NumeroEmpleado   = m.Numempleado,
+            NumeroEmpleado   = m.Numeroempleado,
             NombreCompleto   = $"{m.Nombre} {m.Apellidopaterno} {m.Apellidomaterno}".Replace("  ", " ").Trim(),
             Correo           = m.Correo,
             YaVinculado      = vinculadosDic.ContainsKey(m.Id),
@@ -779,7 +779,7 @@ public class UsuariosController : Controller
         if (estado.MaestroId.HasValue)
         {
             var m = await _db.Maestros.FindAsync(estado.MaestroId.Value);
-            return m is null ? null : $"{m.Numempleado} · {m.Nombre} {m.Apellidopaterno} {m.Apellidomaterno}".Replace("  ", " ").Trim();
+            return m is null ? null : $"{m.Numeroempleado} · {m.Nombre} {m.Apellidopaterno} {m.Apellidomaterno}".Replace("  ", " ").Trim();
         }
         if (estado.CarrerasIds.Count > 0)
         {

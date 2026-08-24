@@ -1,6 +1,26 @@
 @model SistemaEscolarWeb.ViewModels.UsuariosListadoViewModel
 @{
     ViewData["Title"] = "Usuarios";
+
+    // Helpers de color por rol (mismo esquema que el wizard)
+    string ColorRol(int? id) => id switch
+    {
+        1 => "#dc2626",   // ADMIN
+        2 => "#2563eb",   // DOCENTE
+        3 => "#059669",   // ALUMNO
+        4 => "#d97706",   // CAJERO
+        5 => "#7c3aed",   // COORDINADOR
+        _ => "#6b7280"
+    };
+    string IconoRol(int? id) => id switch
+    {
+        1 => "ti-shield-lock",
+        2 => "ti-chalkboard",
+        3 => "ti-school",
+        4 => "ti-cash-register",
+        5 => "ti-user-star",
+        _ => "ti-user"
+    };
 }
 
 <style>
@@ -20,48 +40,83 @@
         padding:14px 16px; margin-bottom:18px;
     }
 
-    .usu-table {
-        background:#fff; border:1px solid #e5e7eb; border-radius:10px; overflow:hidden;
+    /* =========== USER CARDS =========== */
+    .user-card {
+        background:#fff; border:1px solid #e5e7eb; border-radius:14px;
+        padding:20px; height:100%;
+        display:flex; flex-direction:column;
+        transition:all 0.2s;
+        position:relative;
     }
-    .usu-table table { margin:0; }
-    .usu-table thead th {
-        background:#f9fafb; font-size:11px; text-transform:uppercase;
-        letter-spacing:0.05em; color:#6b7280; font-weight:600;
-        border-bottom:1px solid #e5e7eb; padding:12px 16px;
+    .user-card:hover {
+        border-color:#c4b5fd; transform:translateY(-2px);
+        box-shadow:0 10px 24px rgba(124,58,237,0.10);
     }
-    .usu-table tbody td {
-        padding:12px 16px; vertical-align:middle;
-        border-top:1px solid #f3f4f6; font-size:13px;
+    .user-card.inactivo   { opacity:0.65; }
+    .user-card.bloqueado  { border-left:4px solid #dc2626; }
+    .user-card.protegido  { border-left:4px solid #d97706; }
+
+    .user-card-header {
+        display:flex; align-items:center; gap:14px; margin-bottom:12px;
     }
-    .avatar-usu {
-        width:36px; height:36px; border-radius:50%;
-        background:#7c3aed; color:#fff;
-        display:inline-flex; align-items:center; justify-content:center;
-        font-size:12px; font-weight:700;
+    .user-avatar-big {
+        width:56px; height:56px; border-radius:14px;
+        color:#fff; font-weight:700; font-size:18px;
+        display:flex; align-items:center; justify-content:center;
+        flex-shrink:0;
     }
+    .user-card-info { flex:1; min-width:0; }
+    .user-card-username {
+        font-size:15px; font-weight:700; color:#111827;
+        display:flex; align-items:center; gap:6px;
+        line-height:1.2;
+    }
+    .user-card-email {
+        font-size:12px; color:#6b7280; margin-top:2px;
+        overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    }
+    .user-card-nombrereal {
+        font-size:11.5px; color:#2563eb; margin-top:3px;
+    }
+
+    .user-card-body {
+        margin: 10px 0 14px;
+        border-top:1px solid #f3f4f6;
+        padding-top:12px;
+    }
+    .user-meta-row {
+        display:flex; justify-content:space-between;
+        font-size:11.5px; color:#6b7280;
+        margin-bottom:6px;
+    }
+    .user-meta-row strong { color:#111827; }
 
     .badge-rol {
-        font-size:10.5px; font-weight:600; padding:3px 8px; border-radius:12px;
+        display:inline-block; font-size:10.5px; font-weight:600;
+        padding:3px 9px; border-radius:12px; color:#fff;
     }
-    .badge-rol.admin       { background:#fef2f2; color:#991b1b; }
-    .badge-rol.docente     { background:#dbeafe; color:#1e40af; }
-    .badge-rol.alumno      { background:#dcfce7; color:#166534; }
-    .badge-rol.cajero      { background:#fef3c7; color:#92400e; }
-    .badge-rol.coordinador { background:#ede9fe; color:#6d28d9; }
-
     .estado-pill {
         display:inline-flex; align-items:center; gap:4px;
-        font-size:11px; font-weight:600; padding:3px 8px; border-radius:12px;
+        font-size:11px; font-weight:600; padding:3px 9px; border-radius:12px;
     }
     .estado-pill.activo    { background:#dcfce7; color:#166534; }
     .estado-pill.inactivo  { background:#f3f4f6; color:#6b7280; }
     .estado-pill.bloqueado { background:#fee2e2; color:#991b1b; }
 
-    .fila-inactiva { opacity:0.55; }
+    .must-change-tag {
+        display:inline-block; font-size:10.5px; font-weight:600;
+        padding:2px 8px; border-radius:8px;
+        background:#fef3c7; color:#92400e;
+        margin-top:6px;
+    }
 
+    .user-card-actions {
+        display:flex; gap:6px; margin-top:auto;
+        padding-top:14px; border-top:1px solid #f3f4f6;
+    }
     .btn-icon {
         border:1px solid #e5e7eb; background:#fff;
-        width:32px; height:32px; border-radius:7px;
+        width:34px; height:34px; border-radius:8px;
         display:inline-flex; align-items:center; justify-content:center;
         color:#6b7280; font-size:16px; transition:all 0.15s;
     }
@@ -69,6 +124,10 @@
     .btn-icon.danger:hover { background:#fef2f2; color:#dc2626; border-color:#fca5a5; }
     .btn-icon.success:hover{ background:#f0fdf4; color:#059669; border-color:#86efac; }
     .btn-icon.warning:hover{ background:#fef3c7; color:#d97706; border-color:#fcd34d; }
+
+    .badge-shield {
+        color:#d97706; margin-left:4px;
+    }
 </style>
 
 @if (TempData["Ok"] != null)
@@ -96,6 +155,7 @@
     </a>
 </div>
 
+<!-- Tarjetas resumen -->
 <div class="row g-3 mb-3">
     <div class="col-md-3">
         <div class="stat-card">
@@ -143,6 +203,7 @@
     </div>
 </div>
 
+<!-- Filtros -->
 <div class="filter-card">
     <form method="get" class="row g-2 align-items-end">
         <div class="col-md-4">
@@ -163,10 +224,10 @@
         <div class="col-md-3">
             <label class="form-label small text-muted mb-1">Estado</label>
             <select name="estado" class="form-select form-select-sm">
-                <option value="todos"       selected="@(Model.Estado == "todos")">Todos</option>
-                <option value="activos"     selected="@(Model.Estado == "activos")">Activos</option>
-                <option value="inactivos"   selected="@(Model.Estado == "inactivos")">Inactivos</option>
-                <option value="bloqueados"  selected="@(Model.Estado == "bloqueados")">Bloqueados</option>
+                <option value="todos"      selected="@(Model.Estado == "todos")">Todos</option>
+                <option value="activos"    selected="@(Model.Estado == "activos")">Activos</option>
+                <option value="inactivos"  selected="@(Model.Estado == "inactivos")">Inactivos</option>
+                <option value="bloqueados" selected="@(Model.Estado == "bloqueados")">Bloqueados</option>
             </select>
         </div>
         <div class="col-md-2">
@@ -177,93 +238,110 @@
     </form>
 </div>
 
-<div class="usu-table">
-    <div class="table-responsive">
-        <table class="table mb-0">
-            <thead>
-                <tr>
-                    <th>Usuario</th>
-                    <th>Rol</th>
-                    <th>Último acceso</th>
-                    <th style="width:110px;text-align:center;">Estado</th>
-                    <th style="width:180px;text-align:right;">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-            @if (!Model.Usuarios.Any())
-            {
-                <tr><td colspan="5" class="text-center text-muted py-4">Sin resultados</td></tr>
-            }
-            @foreach (var u in Model.Usuarios)
-            {
-                var iniciales = u.Usuario.Length >= 2 ? u.Usuario.Substring(0, 2).ToUpper() : u.Usuario.ToUpper();
-                var claseFila = u.Activo && !u.EstaBloqueado ? "" : "fila-inactiva";
-                var rolClase = (u.RolNombre ?? "").ToLower();
+<!-- Galería de usuarios como cards -->
+@if (!Model.Usuarios.Any())
+{
+    <div class="text-center py-5">
+        <div style="font-size:56px;color:#d1d5db;"><i class="ti ti-users-off"></i></div>
+        <h5 class="mt-3 text-muted">Sin resultados</h5>
+        <p class="small text-muted">Prueba a limpiar los filtros o crear un nuevo usuario.</p>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var u in Model.Usuarios)
+        {
+            var iniciales = u.Usuario.Length >= 2 ? u.Usuario.Substring(0, 2).ToUpper() : u.Usuario.ToUpper();
+            var color = ColorRol(u.RolId);
+            var icono = IconoRol(u.RolId);
 
-                <tr class="@claseFila">
-                    <td>
-                        <div class="d-flex align-items-center gap-2">
-                            <div class="avatar-usu">@iniciales</div>
-                            <div>
-                                <div><strong>@u.Usuario</strong>
-                                    @if (u.EsProtegido)
-                                    {
-                                        <i class="ti ti-shield-lock text-warning ms-1" title="Usuario protegido"></i>
-                                    }
-                                </div>
-                                @if (!string.IsNullOrEmpty(u.Correo))
+            var claseCard = "user-card";
+            if (u.EstaBloqueado)      claseCard += " bloqueado";
+            else if (!u.Activo)       claseCard += " inactivo";
+            if (u.EsProtegido)        claseCard += " protegido";
+
+            <div class="col-md-6 col-lg-4">
+                <div class="@claseCard">
+
+                    <div class="user-card-header">
+                        <div class="user-avatar-big" style="background:@color;">
+                            @iniciales
+                        </div>
+                        <div class="user-card-info">
+                            <div class="user-card-username">
+                                @u.Usuario
+                                @if (u.EsProtegido)
                                 {
-                                    <div class="small text-muted">@u.Correo</div>
-                                }
-                                @if (!string.IsNullOrEmpty(u.NombreReal))
-                                {
-                                    <div class="small text-info"><i class="ti ti-user-check"></i> @u.NombreReal</div>
+                                    <i class="ti ti-shield-lock badge-shield" title="Usuario protegido"></i>
                                 }
                             </div>
+                            <div class="user-card-email">@u.Correo</div>
+                            @if (!string.IsNullOrEmpty(u.NombreReal))
+                            {
+                                <div class="user-card-nombrereal">
+                                    <i class="ti ti-user-check" style="font-size:11px;"></i> @u.NombreReal
+                                </div>
+                            }
                         </div>
-                    </td>
-                    <td>
-                        @if (!string.IsNullOrEmpty(u.RolNombre))
-                        {
-                            <span class="badge-rol @rolClase">@u.RolNombre</span>
-                        }
-                        else
-                        {
-                            <span class="text-muted small">Sin rol</span>
-                        }
-                    </td>
-                    <td class="small text-muted">
-                        @if (u.FechaUltimoAcceso.HasValue)
-                        {
-                            @u.FechaUltimoAcceso.Value.ToString("dd/MM/yyyy HH:mm")
-                        }
-                        else
-                        {
-                            <span>Nunca</span>
-                        }
+                    </div>
+
+                    <div class="user-card-body">
+                        <div class="user-meta-row">
+                            <span>Rol</span>
+                            @if (!string.IsNullOrEmpty(u.RolNombre))
+                            {
+                                <span class="badge-rol" style="background:@color;">
+                                    <i class="ti @icono" style="font-size:10px;"></i> @u.RolNombre
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Sin rol</span>
+                            }
+                        </div>
+                        <div class="user-meta-row">
+                            <span>Estado</span>
+                            @if (u.EstaBloqueado)
+                            {
+                                <span class="estado-pill bloqueado">
+                                    <i class="ti ti-lock" style="font-size:11px;"></i> Bloqueado
+                                </span>
+                            }
+                            else if (u.Activo)
+                            {
+                                <span class="estado-pill activo">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="estado-pill inactivo">Inactivo</span>
+                            }
+                        </div>
+                        <div class="user-meta-row">
+                            <span>Último acceso</span>
+                            <strong>
+                                @if (u.FechaUltimoAcceso.HasValue)
+                                {
+                                    @u.FechaUltimoAcceso.Value.ToString("dd/MM/yyyy HH:mm")
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Nunca</span>
+                                }
+                            </strong>
+                        </div>
+
                         @if (u.DebeCambiarPassword)
                         {
-                            <div><small class="text-warning"><i class="ti ti-key"></i> Debe cambiar contraseña</small></div>
-                        }
-                    </td>
-                    <td class="text-center">
-                        @if (u.EstaBloqueado)
-                        {
-                            <span class="estado-pill bloqueado" title="Hasta @u.BloqueadoHasta?.ToString("HH:mm")">
-                                <i class="ti ti-lock" style="font-size:12px;"></i> Bloqueado
+                            <span class="must-change-tag">
+                                <i class="ti ti-key" style="font-size:10px;"></i>
+                                Debe cambiar contraseña
                             </span>
                         }
-                        else if (u.Activo)
-                        {
-                            <span class="estado-pill activo">Activo</span>
-                        }
-                        else
-                        {
-                            <span class="estado-pill inactivo">Inactivo</span>
-                        }
-                    </td>
-                    <td class="text-end">
-                        <a asp-action="Bitacora" asp-route-id="@u.Id" class="btn-icon" title="Ver bitácora">
+                    </div>
+
+                    <div class="user-card-actions">
+                        <a asp-action="Bitacora" asp-route-id="@u.Id" class="btn-icon" title="Bitácora">
                             <i class="ti ti-history"></i>
                         </a>
                         <a asp-action="ResetPassword" asp-route-id="@u.Id" class="btn-icon warning" title="Resetear contraseña">
@@ -271,7 +349,7 @@
                         </a>
                         @if (u.EstaBloqueado)
                         {
-                            <form asp-action="Desbloquear" method="post" class="d-inline"
+                            <form asp-action="Desbloquear" method="post" class="d-inline m-0"
                                   onsubmit="return confirm('¿Desbloquear la cuenta de @u.Usuario?');">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="id" value="@u.Id" />
@@ -285,7 +363,7 @@
                         </a>
                         @if (!u.EsProtegido)
                         {
-                            <form asp-action="ToggleActivo" method="post" class="d-inline"
+                            <form asp-action="ToggleActivo" method="post" class="d-inline m-0 ms-auto"
                                   onsubmit="return confirm('@(u.Activo ? "¿Desactivar" : "¿Activar") la cuenta de @u.Usuario?');">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="id" value="@u.Id" />
@@ -294,10 +372,10 @@
                                 </button>
                             </form>
                         }
-                    </td>
-                </tr>
-            }
-            </tbody>
-        </table>
+                    </div>
+
+                </div>
+            </div>
+        }
     </div>
-</div>
+}
